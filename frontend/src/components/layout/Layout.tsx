@@ -1,21 +1,36 @@
+import { PicoLoader } from "@/components/common/PicoLoader";
 import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   Bell,
   Menu,
-  LayoutDashboard,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChartNoAxesCombined,
   CircleUser,
   Inbox,
   Settings,
 } from "lucide-react";
 import { Popover } from "radix-ui";
-import { useSyncExternalStore, type ReactNode } from "react";
+import {
+  useCallback,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { useTheme } from "@/providers/ThemeProvider";
 import { Button } from "@/components/ui/button";
 
-function Logo() {
+function Logo({ compact = false }: { compact?: boolean }) {
+  const { session } = useTheme();
   return (
-    <Link to="/" className="text-3xl font-bold tracking-[-.07em]">
-      pico<span className="text-primary">.</span>
+    <Link
+      aria-label="Pico"
+      title={session ? "Pico home" : "Pico"}
+      to={session ? "/dashboard" : "/"}
+      className="text-3xl font-bold tracking-[-.07em]"
+    >
+      {compact ? "p" : "pico"}
+      <span className="text-primary">.</span>
     </Link>
   );
 }
@@ -56,9 +71,7 @@ export function PublicHeader() {
           <a href="/#approach">Try the chart</a>
         </nav>
         <div className="ml-auto" />
-        {session ? (
-          <Link to="/dashboard">Dashboard</Link>
-        ) : (
+        {!session && (
           <>
             <Link className="text-sm" to="/login">
               Log in
@@ -73,7 +86,7 @@ export function PublicHeader() {
   );
 }
 export function LoadingState() {
-  return <p role="status">Loading…</p>;
+  return <PicoLoader />;
 }
 export function ErrorState({ message }: { message: string }) {
   return (
@@ -83,7 +96,7 @@ export function ErrorState({ message }: { message: string }) {
   );
 }
 export function PageContainer({ children }: { children: ReactNode }) {
-  return <main className="p-6 md:p-12">{children}</main>;
+  return <main className="px-4 py-7 sm:px-7 lg:p-12">{children}</main>;
 }
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
@@ -93,24 +106,54 @@ export function EmptyState({ children }: { children: ReactNode }) {
     </div>
   );
 }
-function Sidebar() {
+function Sidebar({
+  collapsed = false,
+  toggle,
+}: {
+  collapsed?: boolean;
+  toggle?: () => void;
+}) {
   return (
-    <nav className="grid gap-10 p-6">
-      <Logo />
+    <nav className={collapsed ? "grid gap-7 p-3" : "grid gap-10 p-6"}>
+      <div
+        className={
+          collapsed
+            ? "flex flex-col items-center gap-4"
+            : "flex justify-between items-center"
+        }
+      >
+        <Logo compact={collapsed} />
+        {toggle && (
+          <button
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!collapsed}
+            className="p-2 muted rounded-lg hover:bg-accent"
+            onClick={toggle}
+          >
+            {collapsed ? (
+              <PanelLeftOpen size={19} />
+            ) : (
+              <PanelLeftClose size={19} />
+            )}
+          </button>
+        )}
+      </div>
       <div className="grid gap-2">
         {(
           [
-            ["/dashboard", "Dashboard", LayoutDashboard],
+            ["/markets", "Markets", ChartNoAxesCombined],
             ["/settings", "Settings", Settings],
           ] as const
         ).map(([path, label, Icon]) => (
           <NavLink
             key={path}
+            aria-label={label}
+            title={collapsed ? label : undefined}
             to={path}
             className="flex gap-3 items-center p-3 rounded-lg hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-semibold"
           >
             <Icon size={19} />
-            {label}
+            {!collapsed && label}
           </NavLink>
         ))}
       </div>
@@ -164,6 +207,9 @@ function AppHeader() {
   return (
     <StickyHeader className="flex items-center gap-5 p-5 border-b">
       <MobileNavigation />
+      <div className="md:hidden">
+        <Logo />
+      </div>
       <div className="ml-auto" />
       <NotificationIndicator />
       <ProfileMenu />
@@ -171,17 +217,45 @@ function AppHeader() {
   );
 }
 export function ProtectedShell() {
+  const [collapsed, collapse] = useState(() => {
+    try {
+      return localStorage.getItem("pico.sidebar") === "closed";
+    } catch {
+      return false;
+    }
+  });
+  function toggle() {
+    collapse(!collapsed);
+    try {
+      localStorage.setItem("pico.sidebar", collapsed ? "open" : "closed");
+    } catch {
+      /* Still usable without persistence. */
+    }
+  }
+  const [recent, setRecent] = useState<string[]>([]);
+  const remember = useCallback(
+    (symbol: string) =>
+      setRecent((prev) =>
+        [symbol, ...prev.filter((s) => s !== symbol)].slice(0, 4),
+      ),
+    [],
+  );
   const { session } = useTheme();
   if (!session) return <Navigate replace to="/login" />;
   return (
     <div className="flex min-h-screen">
-      <aside className="hidden md:block w-60 border-r">
-        <Sidebar />
+      <aside
+        className={
+          "hidden md:block shrink-0 border-r sticky top-0 h-screen transition-[width] " +
+          (collapsed ? "w-18" : "w-60")
+        }
+      >
+        <Sidebar collapsed={collapsed} toggle={toggle} />
       </aside>
       <div className="flex-1 min-w-0">
         <AppHeader />
         <PageContainer>
-          <Outlet />
+          <Outlet context={{ recent, remember }} />
         </PageContainer>
       </div>
     </div>

@@ -1,6 +1,6 @@
 # pico. • Invest with understanding
 
-A beginner-friendly US stock education companion. Phase 1 provides public pages, authentication, theme preferences and a protected placeholder. See [roadmap](docs/ROADMAP.md).
+A beginner-friendly US stock education companion. Pico includes authentication, themes, a market dashboard, company search and interactive stock details. See [roadmap](docs/ROADMAP.md).
 
 ## Local setup in PowerShell
 
@@ -21,7 +21,7 @@ With native PostgreSQL skip Compose. Start the service and use psql as an admini
 Load the environment in each new backend terminal. Maven can also run from a cached distribution if absent from PATH.
 
 ```powershell
-Get-Content .env | ForEach-Object { $key,$value = $_ -split '=',2; Set-Item "Env:$key" $value }
+Get-Content .env | Where-Object { $_ -match '^[A-Z_]+=' } | ForEach-Object { $key,$value = $_ -split '=',2; Set-Item "Env:$key" $value }
 Set-Location backend
 $mvn = (Get-Command mvn.cmd -ErrorAction SilentlyContinue).Source
 if (!$mvn) { $mvn = (Get-ChildItem ~/.m2/wrapper -Recurse -Filter mvn.cmd | Select-Object -First 1).FullName }
@@ -45,3 +45,14 @@ In frontend run npm run lint, npm run typecheck, npm run build and npx playwrigh
 In backend run mvn verify. To include AccountsTest, first supply the backend environment above with DB_URL pointing to a dedicated disposable PostgreSQL database and set $env:PICO_TEST_DB='true'. The test migrates the schema and inserts a random account. Without this flag the test is skipped.
 
 Build the container with docker build -t pico-api backend. For container execution supply environment variables and a database hostname reachable from the container. Use the prod profile and HTTPS outside local development.
+
+
+## Reviewing Markets
+
+Sign in, choose Markets and search for Apple or AAPL. Select a chart period, hover over the line and open a metric label for an explanation. Return to Dashboard for recent visits. Reloading restores a valid session until its original 15-minute expiration. Sign in again once after upgrading from the memory-only version. Use localhost for both servers during development.
+
+By default the app runs without API keys. The 108 companies and 23 ETFs are real names with fictional price and volume series. The sample ends on June 30, 2026 and uses weekdays, including some exchange holidays. Never use it for decisions.
+
+For an optional private connection see [market data configuration](docs/MARKETS.md). Leave shared deployments in demo mode.
+
+For local stock and ETF search set PICO_DIRECTORY_SYNC=true before starting the backend. See [directory setup](docs/MARKETS.md). Markets → Directory uses the most recent successful listing snapshot. Featured prices keeps the smaller demonstration set.
