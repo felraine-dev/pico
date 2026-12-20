@@ -66,10 +66,11 @@ const periods = [
 ];
 function Join() {
   const { session } = useTheme();
+  if (session) return null;
   return (
     <Button asChild className="py-4 px-6 text-base">
-      <Link to={session ? "/dashboard" : "/register"}>
-        {session ? "Open dashboard" : "Get started for free"}
+      <Link to="/register">
+        Get started for free
         <ArrowRight size={18} />
       </Link>
     </Button>

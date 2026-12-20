@@ -1,5 +1,14 @@
 import { test, expect } from "@playwright/test";
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/auth/session**", (route) =>
+    route.fulfill({ status: 204 }),
+  );
+});
 test("guest navigation and protected routes", async ({ page }) => {
+  for (const path of ["/markets", "/markets/AAPL"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/login$/);
+  }
   await page.goto("/settings");
   await expect(page).toHaveURL(/login$/);
   await page.goto("/dashboard");
@@ -17,6 +26,9 @@ test("guest navigation and protected routes", async ({ page }) => {
   }
 });
 test("session and logout with simulated API", async ({ page }) => {
+  await page.route("**/api/markets/overview", (route) =>
+    route.fulfill({ json: { source: "Example", stocks: [] } }),
+  );
   await page.route("**/api/auth/login", (route) =>
     route.fulfill({
       json: {
@@ -40,9 +52,13 @@ test("session and logout with simulated API", async ({ page }) => {
   await page.getByRole("button", { name: "Editorial" }).click();
   await expect(page.getByRole("button", { name: "Editorial" })).toBeEnabled();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "editorial");
+  await page.getByLabel("Collapse sidebar").click();
+  await expect(page.getByLabel("Expand sidebar")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
+  await page.getByLabel("Expand sidebar").click();
   await page.setViewportSize({ width: 375, height: 800 });
   await page.getByLabel("Menu", { exact: true }).click();
-  await page.getByRole("link", { name: "Dashboard" }).click();
+  await page.getByRole("link", { name: "Pico" }).first().click();
   await page.getByLabel("Menu", { exact: true }).click();
   await page.getByRole("link", { name: "Settings" }).click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
@@ -91,6 +107,9 @@ test("theme text contrast", async ({ page }) => {
   }
 });
 test("session expires with simulated API", async ({ page }) => {
+  await page.route("**/api/markets/overview", (route) =>
+    route.fulfill({ json: { source: "Example", stocks: [] } }),
+  );
   await page.route("**/api/auth/login", (route) =>
     route.fulfill({
       json: {
@@ -175,6 +194,7 @@ test("navigation stays visible on scroll", async ({ page }) => {
       theme,
     );
     await page.reload();
+    await expect(header).toBeVisible();
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 650 });
       await page.evaluate(() => window.scrollTo(0, 500));
@@ -187,4 +207,200 @@ test("navigation stays visible on scroll", async ({ page }) => {
       await expect(header).toHaveCSS("box-shadow", "none");
     }
   }
+});
+
+test("markets search, chart ranges, throttling and recent visits", async ({
+  page,
+}) => {
+  const quote = {
+    company: {
+      symbol: "AAPL",
+      name: "Apple",
+      sector: "Technology",
+      about: "Test profile",
+    },
+    latest: {
+      time: "2026-06-30T04:00:00Z",
+      close: 110,
+      open: 104,
+      high: 111,
+      low: 101,
+      volume: 345,
+    },
+    previous: 100,
+    trend: [95, 100, 110],
+  };
+  const data = {
+    source: "Illustrative data",
+    stocks: [
+      quote,
+      {
+        ...quote,
+        company: {
+          symbol: "META",
+          name: "Meta Platforms",
+          sector: "Communication",
+          aliases: ["Facebook", "Instagram"],
+        },
+      },
+      {
+        ...quote,
+        company: { symbol: "VOO", name: "Vanguard S&P 500 ETF", sector: "ETF" },
+      },
+    ],
+  };
+  await page.route("**/api/**", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith("/login"))
+      return route.fulfill({
+        json: {
+          token: "test",
+          expiresAt: new Date(Date.now() + 60000),
+          user: {
+            fullName: "Ada",
+            email: "ada@example.com",
+            theme: "midnight",
+          },
+        },
+      });
+    if (url.pathname.endsWith("/search")) {
+      const q = (url.searchParams.get("q") || "")
+        .toLowerCase()
+        .replaceAll(" ", "");
+      const items = data.stocks
+        .map((s) => s.company)
+        .filter((c) => JSON.stringify(c).toLowerCase().includes(q));
+      return route.fulfill({
+        json: { items, total: items.length, page: 1, asOf: null },
+      });
+    }
+    if (url.pathname.endsWith("/metrics"))
+      return route.fulfill({
+        json: { high: 125, low: 66, averageVolume: 300 },
+      });
+    if (url.pathname.endsWith("/history")) {
+      if (url.searchParams.get("range") === "1W")
+        await new Promise((resolve) => setTimeout(resolve, 600));
+      if (url.searchParams.get("range") === "1D")
+        return route.fulfill({
+          status: 429,
+          headers: {
+            "Retry-After": "11",
+            "Access-Control-Expose-Headers": "Retry-After",
+          },
+        });
+      return route.fulfill({
+        json: {
+          points: [
+            { time: 1719792000, value: 100 },
+            ...(url.searchParams.get("range") === "1W"
+              ? [{ time: 1719835200, value: 120 }]
+              : []),
+            { time: 1719878400, value: 110 },
+          ],
+        },
+      });
+    }
+    return route.fulfill({ json: data });
+  });
+  await page.goto("/login");
+  await page.fill("#email", "ada@example.com");
+  await page.fill("#password", "test password");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByRole("link", { name: "Markets", exact: true }).click();
+  const field = page.getByLabel("Company, brand or ticker");
+  await expect(page.getByText("3 listings")).toBeVisible();
+  await field.fill("nonsense");
+  await expect(page.getByText(/No matches/)).toBeVisible();
+  await field.fill("FACE book");
+  await expect(
+    page.getByRole("link", { name: /Meta Platforms/ }),
+  ).toContainText("Matched on Facebook");
+  await field.fill("Vanguard");
+  await expect(page.getByRole("link", { name: /VOO/ })).toBeVisible();
+  await field.fill("apple");
+  await page.getByRole("link", { name: /AAPL/ }).click();
+  await expect(page.locator("canvas:visible").first()).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.getByText("1W", { exact: true }).click();
+  await expect(page.getByLabel("Updating chart")).toBeVisible();
+  await expect(
+    page.locator(".price-chart canvas:visible").first(),
+  ).toBeVisible();
+  const moved = await page.evaluate(async () => {
+    const canvas = await new Promise<HTMLCanvasElement>((resolve) => {
+      function find() {
+        const el =
+          document.querySelector<HTMLCanvasElement>("canvas.chart-morph");
+        if (el) resolve(el);
+        else requestAnimationFrame(find);
+      }
+      find();
+    });
+    const before = canvas.toDataURL();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return canvas.toDataURL() !== before;
+  });
+  expect(moved).toBe(true);
+  await expect(page.locator(".chart-morph")).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByText("1M", { exact: true }).click();
+  await expect(page.locator(".chart-morph")).toHaveCount(0);
+  await page.getByText("1D", { exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("11 seconds");
+  await page.getByText("Lifetime", { exact: true }).click();
+  await expect(page.getByText(/Earliest available/)).toBeVisible();
+  await page.getByRole("link", { name: "Pico" }).first().click();
+  await expect(page.getByText("Recently viewed")).toBeVisible();
+});
+
+test("login waves respect reduced motion without visible controls", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/login");
+  await page.setViewportSize({ width: 375, height: 667 });
+  const art = await page.locator(".login-art").boundingBox();
+  expect(art!.width).toBe(375);
+  expect(art!.y + art!.height).toBeLessThanOrEqual(668);
+  await expect(page.locator(".login-art button")).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const waves = page.locator(".login-art canvas");
+  await expect(waves).toBeVisible();
+  const still = await waves.evaluate(async (canvas: HTMLCanvasElement) => {
+    await new Promise(requestAnimationFrame);
+    const before = canvas.toDataURL();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    return canvas.toDataURL() === before;
+  });
+  expect(still).toBe(true);
+  await page.goto("/register");
+  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator(".login-art")).toHaveCount(0);
+});
+test("session loader waits for restoration and keeps Settings on reload", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/auth/session", async (route) => {
+    await waiting;
+    await route.fulfill({
+      json: {
+        token: "test",
+        expiresAt: new Date(Date.now() + 60000),
+        user: { fullName: "Ada", email: "ada@example.com", theme: "sage" },
+      },
+    });
+  });
+  await page.goto("/settings");
+  await expect(
+    page.getByRole("status", { name: "Checking session" }),
+  ).toBeVisible();
+  release();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await page.getByLabel("Collapse sidebar").click();
+  await page.reload();
+  await expect(page.getByLabel("Expand sidebar")).toBeVisible();
+  await expect(page).toHaveURL(/settings$/);
 });

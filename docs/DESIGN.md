@@ -101,3 +101,7 @@ The token source is frontend/src/styles.css. Secondary text mixes the provisiona
 
 Theme selection lives exclusively in Settings > Appearance after authentication. Both headers omit the picker. Guests see the last saved browser theme or their browser preference on first visit (Midnight for dark, Sage for light).
 
+
+Login alone uses a theme-colored canvas mesh that stays still when reduced motion is enabled. Use PicoLoader for data loading and compact progress. The signed-in wordmark links home to the dashboard. Desktop sidebar collapse persists locally. Mobile uses the menu.
+
+Below 640px the login mesh uses fewer rows and broader waves. Stock period changes morph the line and fill over 560ms using screen coordinates. Hover readouts pause during the transition so only actual prices are inspectable. Reduced motion switches periods immediately.

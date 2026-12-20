@@ -1,5 +1,5 @@
 # Pico roadmap
-Phase 1 implemented. Local builds, lint, TypeScript, six Edge tests including chart accuracy and keyboard navigation and the PostgreSQL account integration test passed on JDK 25 targeting 21. A live Edge walkthrough against Spring Boot and native PostgreSQL 18 passed registration, duplicate rejection, invalid and successful login, logout, protected access, profile lookup, theme restoration and refresh. Expiry was tested separately. Native Java 21 execution, Docker and hosted CI remain unverified. No subsequent phase authorized.
+Phase 1 complete. Phase 2 is ready for local demo review on codex/markets. Dashboard, scheduled Nasdaq directory, paginated search, catalog, search, price history, metric explanations, throttling and optional personal adapters implemented. All 10 backend tests passed with isolated PostgreSQL and live provider checks enabled. All 11 browser tests passed in the full run, and the revised login waves test passed separately. Local Edge walkthrough verified all periods and a real HTTP 429. Alpaca delayed SIP overview and history passed a local provider check. Finnhub passed a combined controller test with live Alpaca data. Pending exchange clock, broader price coverage and public data rights. No Phase 3 work authorized.
 ## 12. Development roadmap
 
 ### Phase 1 — Foundation and Authentication
@@ -15,6 +15,14 @@ Day 1:
 - Build Landing, Login, and Register pages.
 
 ### Phase 2 — Markets
+
+Acceptance criteria for stock charts and market APIs
+
+- Label the longest range **Lifetime**. Show the earliest available date and disclose partial history. Use bounded, aggregated data for long ranges.
+- Require a valid JWT on explicitly allowed market routes. Keep provider keys server-side. Validate symbols, search length, intervals, pagination and result sizes before any provider call.
+- Enforce per-account and IP request limits with stricter budgets for expensive operations. Rate-limit login and registration separately. Return 429 with Retry-After when a client exceeds its limit.
+- Cap total upstream calls and concurrency per provider across users. Reserve headroom within confirmed free quotas. Coalesce identical requests, enforce timeouts and cache only where licensed. Show timestamped stale data where permitted or a clear unavailable state when capacity runs out.
+- Test missing and expired credentials, invalid input, bursts and concurrent duplicate requests with a stub provider. Verify rejected requests consume no upstream quota and normal access resumes after cooldown. Track throttling without logging credentials.
 
 Day 2:
 

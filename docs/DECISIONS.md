@@ -1,5 +1,8 @@
 # Decisions
-- Use BCrypt cost 12 and a random Base64 signing key of at least 32 decoded bytes. HS256 tokens last 15 minutes. Memory-only storage limits persistent exposure. Reload ends the browser session. Logout clears local state, but a copied token remains usable until expiry. XSS remains a risk. Reassess refresh, revocation, throttling and CSP before public deployment.
-- Bearer headers are explicit. No cookie authentication. CSRF exclusion is limited to /api/**. Revisit before introducing cookies. Allow only the configured frontend origin.
+- Use BCrypt cost 12 and a random Base64 signing key of at least 32 decoded bytes. HS256 tokens last 15 minutes. A path-scoped HttpOnly SameSite=Strict cookie restores the original session on refresh. Logout clears the cookie and local state, but a copied token remains usable until expiry. XSS remains a risk. Reassess refresh, revocation, throttling and CSP before public deployment.
+- Bearer headers are explicit. The session restore and logout POST endpoints require X-Pico-Session and rely on strict origin CORS and same-site cookies. Production requires HTTPS and same-site frontend and API hosts. The dev profile allows HTTP for localhost. Allow only the configured frontend origin.
 - Registration signs the user in and adopts the current theme. Login restores the database preference. Local storage retains the last applied theme after logout. A failed update restores the previous theme.
 - Branding and market providers remain provisional. No paid dependencies or public data distribution approved.
+
+- The shared collection uses fictional data and three ETF proxies. Provider access is opt-in and single-owner because free provider terms do not authorize a public market feed. See MARKETS.md.
+- Use market dates for daily bars and New York time for intraday points. Lifetime shows the available span with both endpoints preserved. No live open/closed indicator until an authoritative exchange calendar or clock is integrated.
