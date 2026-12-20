@@ -1,3 +1,5 @@
+import { LoginWaves } from "./LoginWaves";
+import { PicoLoader } from "@/components/common/PicoLoader";
 import { Link, Navigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -88,45 +90,50 @@ export function Auth({ signup = false }: { signup?: boolean }) {
     );
   }
   return (
-    <main className="max-w-md mx-auto px-5 py-12">
-      <h1 className="text-4xl font-semibold tracking-tight">
-        {signup ? "Create your account" : "Welcome back"}
-      </h1>
-      {expired && !signup && (
-        <p role="status">Your session expired. Sign in again.</p>
-      )}
-      <form
-        noValidate
-        className="grid gap-5 my-8 text-sm"
-        onSubmit={handleSubmit((data) => mutation.mutate(data))}
-      >
-        {signup && field("fullName", "Full name", "name")}
-        {field("email", "Email", "email")}
-        {field(
-          "password",
-          "Password",
-          signup ? "new-password" : "current-password",
+    <main className={signup ? "" : "login-screen"}>
+      <div className="max-w-md mx-auto px-5 py-12">
+        <h1 className="text-4xl font-semibold tracking-tight">
+          {signup ? "Create your account" : "Welcome back"}
+        </h1>
+        {expired && !signup && (
+          <p role="status">Your session expired. Sign in again.</p>
         )}
-        {signup && (
-          <>
-            <p>Use at least 12 characters.</p>
-            {field("confirmation", "Confirm password", "new-password")}
-          </>
-        )}
-        {mutation.error && <ErrorState message={mutation.error.message} />}
-        <Button disabled={mutation.isPending}>
-          {mutation.isPending
-            ? "Please wait…"
-            : signup
-              ? "Create account"
-              : "Log in"}
-        </Button>
-      </form>
-      <Link className="underline" to={signup ? "/login" : "/register"}>
-        {signup
-          ? "Already registered? Log in"
-          : "New to Pico? Create an account"}
-      </Link>
+        <form
+          noValidate
+          className="grid gap-5 my-8 text-sm"
+          onSubmit={handleSubmit((data) => mutation.mutate(data))}
+        >
+          {signup && field("fullName", "Full name", "name")}
+          {field("email", "Email", "email")}
+          {field(
+            "password",
+            "Password",
+            signup ? "new-password" : "current-password",
+          )}
+          {signup && (
+            <>
+              <p>Use at least 12 characters.</p>
+              {field("confirmation", "Confirm password", "new-password")}
+            </>
+          )}
+          {mutation.error && <ErrorState message={mutation.error.message} />}
+          <Button disabled={mutation.isPending}>
+            {mutation.isPending ? (
+              <PicoLoader compact label="Please wait" />
+            ) : signup ? (
+              "Create account"
+            ) : (
+              "Log in"
+            )}
+          </Button>
+        </form>
+        <Link className="underline" to={signup ? "/login" : "/register"}>
+          {signup
+            ? "Already registered? Log in"
+            : "New to Pico? Create an account"}
+        </Link>
+      </div>
+      {!signup && <LoginWaves />}
     </main>
   );
 }

@@ -1,3 +1,4 @@
+import { PicoLoader } from "@/components/common/PicoLoader";
 import {
   createContext,
   useContext,
@@ -5,7 +6,12 @@ import {
   useLayoutEffect,
   type ReactNode,
 } from "react";
-import { request, type Theme, type Session } from "@/services/api";
+import {
+  sessionRequest,
+  request,
+  type Theme,
+  type Session,
+} from "@/services/api";
 const Context = createContext<{
   theme: Theme;
   change: (value: Theme) => void;
@@ -28,7 +34,35 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [expired, mark] = useState(false);
   const [busy, pending] = useState(false);
   const [error, report] = useState("");
-  function logout(timeout = false) {
+  const [restoring, restore] = useState(true);
+  useLayoutEffect(() => {
+    let active = true;
+    sessionRequest()
+      .then((s) => {
+        if (active && s?.token) start(s);
+      })
+      .catch(() => {
+        if (active) report("Could not check your session. Refresh to retry.");
+      })
+      .finally(() => {
+        if (active) restore(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  async function logout(timeout = false) {
+    if (!timeout) {
+      pending(true);
+      try {
+        await sessionRequest(true);
+      } catch {
+        report("Could not sign out. Please try again.");
+        return;
+      } finally {
+        pending(false);
+      }
+    }
     save(null);
     mark(timeout);
   }
@@ -84,7 +118,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       value={{ theme, change, busy, session, start, logout, expired }}
     >
       {error && <p role="alert">{error}</p>}
-      {children}
+      {restoring ? <PicoLoader label="Checking session" /> : children}
     </Context.Provider>
   );
 }

@@ -11,11 +11,16 @@ import { ThemeProvider } from "@/providers/ThemeProvider";
 import {
   ProtectedShell,
   PublicHeader,
-  EmptyState,
+  LoadingState,
 } from "@/components/layout/Layout";
 import { Auth } from "@/features/auth/Auth";
 import { Landing } from "@/features/landing/Landing";
 import { SettingsPage } from "@/features/settings/SettingsPage";
+import { lazy, Suspense } from "react";
+import { Explore } from "@/features/markets/Explore";
+const Details = lazy(() =>
+  import("@/features/markets/Details").then((m) => ({ default: m.Details })),
+);
 const query = new QueryClient();
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={query}>
@@ -35,15 +40,14 @@ createRoot(document.getElementById("root")!).render(
             <Route path="register" element={<Auth signup />} />
           </Route>
           <Route element={<ProtectedShell />}>
+            <Route path="dashboard" element={<Explore dashboard />} />
+            <Route path="markets" element={<Explore />} />
             <Route
-              path="dashboard"
+              path="markets/:symbol"
               element={
-                <>
-                  <h1 className="text-3xl font-semibold">Dashboard</h1>
-                  <EmptyState>
-                    Your account is ready. Dashboard features are coming soon.
-                  </EmptyState>
-                </>
+                <Suspense fallback={<LoadingState />}>
+                  <Details />
+                </Suspense>
               }
             />
             <Route path="settings" element={<SettingsPage />} />
