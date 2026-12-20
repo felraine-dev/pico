@@ -1,0 +1,103 @@
+# Design system
+## 6. UI/UX requirements
+
+Pico should feel like a thoughtfully designed, premium financial software product that remains approachable for beginners.
+
+Design principles:
+
+- Minimalist and modern.
+- Strong visual hierarchy.
+- Generous but intentional whitespace.
+- Clear, readable typography.
+- Consistent spacing.
+- Responsive layouts.
+- Accessible interactions.
+- Beginner-friendly presentation of financial information.
+- Subtle animations and transitions.
+- Meaningful loading, empty, success, and error states.
+- Avoid unnecessary visual clutter.
+- Avoid excessive gradients.
+- Avoid glassmorphism.
+- Avoid excessive shadows.
+- Avoid generic AI-generated dashboard aesthetics.
+- Avoid excessive use of cards, badges, and decorative elements.
+
+Use a shared component system across all pages.
+
+The final logo, branding, and typography will be discussed later. Use a simple provisional lowercase "pico." wordmark and Inter typography for now.
+
+## 7. Three-theme design system
+
+Pico must support three selectable themes from the beginning.
+
+Do not create three separate implementations of each page.
+
+Implement themes using semantic CSS variables, Tailwind CSS integration, and a centralized React theme provider.
+
+### Theme A: Midnight
+
+Personality: Sleek, modern, focused, professional.
+
+- Background: #09090B
+- Surface: #18181B
+- Accent: #10B981
+- Foreground: #FAFAFA
+- Muted foreground: #A1A1AA
+- Border: #27272A
+- Border radius: 8px
+- Subtle borders and minimal shadows
+
+### Theme C: Sage
+
+Personality: Calm, friendly, welcoming, educational.
+
+- Background: #F6F7F2
+- Surface: #FFFFFF
+- Accent: #52796F
+- Foreground: #24352B
+- Muted foreground: #68776D
+- Border: #DDE5DA
+- Border radius: 16px
+- Soft shadows and comfortable spacing
+
+### Theme E: Editorial
+
+Personality: Sophisticated, elegant, refined.
+
+- Background: #F8F7F4
+- Surface: #FFFFFF
+- Accent: #365C45
+- Foreground: #171717
+- Muted foreground: #737373
+- Border: #E5E2DC
+- Border radius: 4px
+- Strong typography and minimal decoration
+
+These names and palettes are provisional.
+
+### Theme implementation requirements
+
+- Use semantic design tokens.
+- Integrate tokens with shadcn/ui.
+- Support chart colors, typography, borders, shadows, and spacing.
+- Use accessible color combinations and verify text contrast.
+- Implement ThemeProvider.
+- Implement useTheme hook.
+- Implement ThemePicker.
+- Implement ThemePreview.
+- Implement ThemeSwitcher.
+- Apply theme changes immediately.
+- Persist guest preferences in localStorage.
+- Persist authenticated user preferences in PostgreSQL.
+- Synchronize the saved preference when users log in.
+- Prevent unnecessary theme flashing during initial page load.
+- Ensure all pages work correctly with every theme.
+- Do not hardcode theme-specific colors inside feature components.
+
+Use Midnight as the provisional default until the final branding discussion.
+
+
+The token source is frontend/src/styles.css. Secondary text mixes the provisional muted token with foreground for contrast. Browser tests check primary, secondary and body text against both surfaces plus button text against primary.
+
+Theme selection lives exclusively in Settings > Appearance after authentication. Both headers omit the picker. Guests see the last saved browser theme or their browser preference on first visit (Midnight for dark, Sage for light).
+

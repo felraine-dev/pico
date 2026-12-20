@@ -1,0 +1,14 @@
+node_modules/
+dist/
+target/
+.env*
+!.env.example
+.idea/
+*.log
+.pgtest/
+*.local
+
+test-results/
+playwright-report/
+
+.pico-db/

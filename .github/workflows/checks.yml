@@ -1,0 +1,32 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: ${{ github.run_id }}-ci
+        ports: ['5432:5432']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm run lint && npm run build
+        working-directory: frontend
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: JWT_SECRET=$(openssl rand -base64 32) mvn -B verify
+        working-directory: backend
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/postgres
+          DB_USER: postgres
+          DB_PASSWORD: ${{ github.run_id }}-ci
+          FRONTEND_ORIGIN: http://localhost:5173
+          PICO_TEST_DB: 'true'

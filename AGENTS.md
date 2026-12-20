@@ -1,0 +1,3 @@
+# Pico
+Read docs/PRODUCT.md, ROADMAP.md and DECISIONS.md before work. Only Phase 1 is authorized. Ask before advancing, pushing or adding paid dependencies. Preserve user changes and maintain all docs. Record incomplete checks honestly.
+Use strict feature-based React, semantic tokens in every theme and domain-based Java 21. Run frontend lint and build and backend verify. Keep secrets server-side, validate DTOs, use BCrypt and expiring signed JWTs, scope private queries to the principal. Never log credentials. No trading, predictions or fabricated quotes. Label examples. Use BigDecimal and NUMERIC for future financial calculations.

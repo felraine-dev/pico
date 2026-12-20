@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-theme="midnight">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pico · Invest with understanding</title>
+    <script>
+      const root = document.documentElement;
+      const scheme = window.matchMedia("(prefers-color-scheme: light)");
+      root.dataset.theme = scheme.matches ? "sage" : "midnight";
+      try {
+        const saved = localStorage.getItem("pico.theme");
+        if (["midnight", "sage", "editorial"].includes(saved)) {
+          root.dataset.theme = saved;
+          root.dataset.savedTheme = "true";
+        }
+      } catch {
+        // Keep the browser preference when storage is blocked.
+      }
+    </script>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
