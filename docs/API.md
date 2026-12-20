@@ -4,3 +4,19 @@ POST /api/auth/login takes email and password. Returns 200 or 401. Both successe
 
 Send Authorization with Bearer followed by the token for both user routes.
 GET /api/users/me returns the current user. PATCH /api/users/preferences takes a theme of midnight, sage or editorial and returns the updated user. Both return 200. Invalid bodies return 400. Missing or expired authentication returns 401. Do not depend on an error body.
+
+## Market routes
+All six GET routes require a Bearer token. In personal mode they also require the configured account UUID. Directory search queries PostgreSQL and returns up to 25 active listings per page. Featured prices are a separate subset. A curated aliases array links familiar brands and products to their listed company. Names are case and punctuation insensitive. Exact symbols have priority.
+
+| Path | Result |
+|---|---|
+| /api/markets/overview | source and stocks with company, latest daily bar, previous close and trend |
+| /api/markets/search?q=apple | first page of profiles, q optional up to 50 characters. Supply page=1 and optional kind=Stock or kind=ETF for an envelope containing items, total, page and asOf |
+| /api/stocks/AAPL/profile | symbol, name, sector, about |
+| /api/stocks/AAPL/quote | same envelope as overview, one stock |
+| /api/stocks/AAPL/history?range=1M | source and up to 601 time/value pairs in Unix seconds and USD |
+| /api/stocks/AAPL/metrics | volume average, low, high, through date and optional fundamentals |
+
+Ranges are 1D, 1W, 1M, 3M, 6M, 1Y, 5Y and Lifetime. Invalid input returns 400, missing authentication 401, disallowed account 403, unknown ticker 404, client throttling 429 with Retry-After seconds and feed failure 503. Missing instruments may have null latest prices. Missing fundamentals are null.
+
+Browser login and registration also set pico_session scoped to /api/auth/session. POST /api/auth/session with X-Pico-Session set to 1 returns the original session with the current user profile or an empty response if no cookie is present. Invalid tokens return 401. POST /api/auth/session/logout with the same header clears that cookie. Send credentials on these requests. Market and user endpoints still require explicit bearer tokens.

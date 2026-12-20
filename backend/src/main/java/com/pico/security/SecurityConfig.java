@@ -13,6 +13,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.web.cors.*;
 
 @Configuration
@@ -45,14 +46,22 @@ class SecurityConfig {
         var cors = new CorsConfiguration();
         cors.setAllowedOrigins(List.of(origin));
         cors.setAllowedMethods(List.of("GET", "POST", "PATCH"));
-        cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Pico-Session"));
+        cors.setAllowCredentials(true);
+        cors.setExposedHeaders(List.of("Retry-After"));
         return http.cors(c -> c.configurationSource(request -> cors))
+            .addFilterBefore(new TrafficFilter(false), BearerTokenAuthenticationFilter.class)
+            .addFilterAfter(new TrafficFilter(true), BearerTokenAuthenticationFilter.class)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            // API accepts explicit bearer headers only, never browser cookies.
+            // Session restoration requires a custom header and strict CORS. Other private APIs require bearer auth.
             .csrf(c -> c.ignoringRequestMatchers("/api/**"))
             .authorizeHttpRequests(a -> {
                 if (docs) a.requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll();
-                a.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                a.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login",
+                    "/api/auth/session", "/api/auth/session/logout").permitAll()
+                 .requestMatchers(HttpMethod.GET, "/api/markets/overview", "/api/markets/search",
+                    "/api/stocks/*/quote", "/api/stocks/*/profile", "/api/stocks/*/metrics",
+                    "/api/stocks/*/history").authenticated()
                  .requestMatchers("/api/users/**").authenticated().anyRequest().denyAll();
             })
             .oauth2ResourceServer(o -> o.jwt(j -> {})).build();

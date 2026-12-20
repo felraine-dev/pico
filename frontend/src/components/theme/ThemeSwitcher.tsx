@@ -1,3 +1,4 @@
+import { PicoLoader } from "@/components/common/PicoLoader";
 import { Check } from "lucide-react";
 
 import { useTheme } from "@/providers/ThemeProvider";
@@ -56,7 +57,7 @@ export function ThemeSwitcher() {
         <ThemePicker />
       </div>
       <p role="status" className="muted mt-3 text-sm">
-        {busy ? "Saving theme…" : ""}
+        {busy ? <PicoLoader compact label="Saving theme" /> : ""}
       </p>
     </>
   );

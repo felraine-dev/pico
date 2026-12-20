@@ -4,3 +4,5 @@ Vite serves a strict React SPA. React Router separates the public layout from Pr
 Spring Boot is a modular monolith. SecurityConfig authenticates requests before AuthController validates DTOs and accesses the user repository. Account maps two PostgreSQL tables. Flyway owns schema evolution and Hibernate validates it. SpringDoc is dev-only.
 
 Future market providers belong behind backend interfaces. Verify licensing, redistribution, delays and quotas before integrating. Cache only permitted responses, show timestamps and retain provider keys on the server. Future hosting targets Vercel, Render and Neon within free tiers.
+
+MarketController reads a fixed catalog. MarketService coordinates the MarketFeed interface, Caffeine single-load caching and chart sampling. ExampleFeed and AlpacaFeed implement price data. Fundamentals provides optional Finnhub metrics. TrafficFilter applies address limits before JWT processing and account limits afterward. React Query handles authenticated GETs with automatic retries disabled. Recent visits are held by ProtectedShell and disappear on logout.
