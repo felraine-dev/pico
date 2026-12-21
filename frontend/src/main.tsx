@@ -18,6 +18,7 @@ import { Landing } from "@/features/landing/Landing";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 import { lazy, Suspense } from "react";
 import { Explore } from "@/features/markets/Explore";
+import { Intelligence } from "@/features/intelligence/Intelligence";
 const Details = lazy(() =>
   import("@/features/markets/Details").then((m) => ({ default: m.Details })),
 );
@@ -42,6 +43,15 @@ createRoot(document.getElementById("root")!).render(
           <Route element={<ProtectedShell />}>
             <Route path="dashboard" element={<Explore dashboard />} />
             <Route path="markets" element={<Explore />} />
+            {(["watchlist", "assistant", "notifications"] as const).map(
+              (page) => (
+                <Route
+                  key={page}
+                  path={page}
+                  element={<Intelligence page={page} />}
+                />
+              ),
+            )}
             <Route
               path="markets/:symbol"
               element={

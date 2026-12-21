@@ -20,3 +20,6 @@ All six GET routes require a Bearer token. In personal mode they also require th
 Ranges are 1D, 1W, 1M, 3M, 6M, 1Y, 5Y and Lifetime. Invalid input returns 400, missing authentication 401, disallowed account 403, unknown ticker 404, client throttling 429 with Retry-After seconds and feed failure 503. Missing instruments may have null latest prices. Missing fundamentals are null.
 
 Browser login and registration also set pico_session scoped to /api/auth/session. POST /api/auth/session with X-Pico-Session set to 1 returns the original session with the current user profile or an empty response if no cookie is present. Invalid tokens return 401. POST /api/auth/session/logout with the same header clears that cookie. Send credentials on these requests. Market and user endpoints still require explicit bearer tokens.
+
+## Intelligence
+Bearer authentication and personal feed restrictions apply. GET /api/intelligence returns source, watches and the newest 50 notices. PATCH /api/intelligence/watch takes an uppercase featured symbol and action WATCH, REMOVE, ALERT or CANCEL. Only ALERT takes direction ABOVE or BELOW (inclusive) and a positive USD target with up to two decimals. WATCH returns 409 at 20 symbols. PATCH /api/intelligence/read takes a notification UUID in id. Successful writes return 200 with an empty body.
