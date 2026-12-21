@@ -16,6 +16,7 @@ import {
   type Quote,
 } from "./data";
 import { PriceChart } from "./PriceChart";
+import { WatchButton } from "../intelligence/Intelligence";
 
 function HistoryView({ symbol }: { symbol: string }) {
   const [range, choose] = useState("1M");
@@ -232,7 +233,10 @@ export function Details() {
           <p className="muted text-sm mb-2">
             {stock.company.symbol} · {stock.company.sector}
           </p>
-          <h1 className="market-title">{stock.company.name}</h1>
+          <div className="flex flex-wrap items-center gap-4 justify-between">
+            <h1 className="market-title">{stock.company.name}</h1>
+            <WatchButton symbol={stock.company.symbol} />
+          </div>
           <p className="muted mt-3 max-w-xl">{stock.company.about}</p>
           {stock.latest ? (
             <>

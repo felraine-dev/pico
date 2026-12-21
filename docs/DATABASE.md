@@ -4,3 +4,5 @@ V1 creates users with UUID primary key, full_name, unique lowercase email, BCryp
 Add numbered migrations instead of editing applied scripts. Future money values use NUMERIC with Java BigDecimal.
 
 V2 adds instruments (unique symbol, exchange, kind, normalized name and active flag), instrument_aliases (searchable names linked to instrument IDs) and directory_state (source timestamp and successful check time). A transaction locks the state row while replacing a snapshot. Missing symbols remain inactive. Ticker changes appear as a removal and addition. Symbol reuse and issuer continuity require a stable external identifier before using this table for portfolio history.
+
+V3 adds watches and notifications scoped to the authenticated user and feed mode. Removing a watch also removes its optional target. Notification history remains. The unique daily movement index prevents repeated notices for the same symbol and bar date. Targets use NUMERIC(12,2). No provider prices are stored. The inbox displays 50 records. Set a retention policy before public deployment.

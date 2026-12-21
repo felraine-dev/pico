@@ -1,11 +1,22 @@
 import { test, expect } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
+  await page.route("**/api/intelligence", (route) =>
+    route.fulfill({
+      json: { source: "Illustrative", watches: [], notices: [] },
+    }),
+  );
   await page.route("**/api/auth/session**", (route) =>
     route.fulfill({ status: 204 }),
   );
 });
 test("guest navigation and protected routes", async ({ page }) => {
-  for (const path of ["/markets", "/markets/AAPL"]) {
+  for (const path of [
+    "/markets",
+    "/markets/AAPL",
+    "/assistant",
+    "/watchlist",
+    "/notifications",
+  ]) {
     await page.goto(path);
     await expect(page).toHaveURL(/login$/);
   }
@@ -354,7 +365,9 @@ test("markets search, chart ranges, throttling and recent visits", async ({
   await expect(page.getByText("Recently viewed")).toBeVisible();
 });
 
-test("login waves respect reduced motion without visible controls", async ({ page }) => {
+test("login waves respect reduced motion without visible controls", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/login");
   await page.setViewportSize({ width: 375, height: 667 });

@@ -56,3 +56,7 @@ By default the app runs without API keys. The 108 companies and 23 ETFs are real
 For an optional private connection see [market data configuration](docs/MARKETS.md). Leave shared deployments in demo mode.
 
 For local stock and ETF search set PICO_DIRECTORY_SYNC=true before starting the backend. See [directory setup](docs/MARKETS.md). Markets → Directory uses the most recent successful listing snapshot. Featured prices keeps the smaller demonstration set.
+
+## Phase 3 preview
+
+Open Watchlist and search for a featured symbol. Set a one-time USD target or open Pico Assistant to ask about the ticker, your alerts or the largest daily moves. The bell opens Notifications. The server checks the latest available daily bars once a minute while running. A condition can fire on the first check. A cached, delayed or illustrative bar can predate the alert. This does not track every intraday crossing. Demo data is fixed. See [API](docs/API.md) and [architecture](docs/ARCHITECTURE.md).
