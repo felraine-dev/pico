@@ -1,7 +1,10 @@
 import { PicoLoader } from "@/components/common/PicoLoader";
+import { useInbox } from "@/features/intelligence/data";
 import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   Bell,
+  Bookmark,
+  MessagesSquare,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -142,6 +145,9 @@ function Sidebar({
         {(
           [
             ["/markets", "Markets", ChartNoAxesCombined],
+            ["/watchlist", "Watchlist", Bookmark],
+            ["/assistant", "Pico Assistant", MessagesSquare],
+            ["/notifications", "Notifications", Bell],
             ["/settings", "Settings", Settings],
           ] as const
         ).map(([path, label, Icon]) => (
@@ -174,13 +180,23 @@ function MobileNavigation() {
   );
 }
 function NotificationIndicator() {
+  const count =
+    useInbox(20000).data?.notices?.filter((n) => !n.seen).length ?? 0;
   return (
-    <Popover.Root>
-      <Popover.Trigger aria-label="Notifications">
-        <Bell size={20} />
-      </Popover.Trigger>
-      <Popover.Content className="panel p-4">No notifications</Popover.Content>
-    </Popover.Root>
+    <Link
+      to="/notifications"
+      className="relative"
+      aria-label={
+        count ? count + " unread notifications" : "Open notifications"
+      }
+    >
+      <Bell size={20} />
+      {count > 0 && (
+        <span className="absolute -right-2 -top-2 rounded-full px-1 text-xs bg-primary text-primary-foreground">
+          {count}
+        </span>
+      )}
+    </Link>
   );
 }
 function ProfileMenu() {

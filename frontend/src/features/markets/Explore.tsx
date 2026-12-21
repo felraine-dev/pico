@@ -1,4 +1,5 @@
 import { DirectoryResults } from "./DirectoryResults";
+import { WatchSummary } from "../intelligence/Intelligence";
 import { useState } from "react";
 import { Link, useSearchParams, useOutletContext } from "react-router-dom";
 import { ArrowRight, Search } from "lucide-react";
@@ -68,6 +69,7 @@ function Dashboard({ stocks }: { stocks: Quote[] }) {
       </div>
       {!term.trim() && (
         <>
+          <WatchSummary stocks={stocks} />
           <div className="flex items-center gap-4">
             <h2 className="market-heading">US market overview</h2>
             <Info

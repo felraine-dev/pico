@@ -62,6 +62,8 @@ class SecurityConfig {
                  .requestMatchers(HttpMethod.GET, "/api/markets/overview", "/api/markets/search",
                     "/api/stocks/*/quote", "/api/stocks/*/profile", "/api/stocks/*/metrics",
                     "/api/stocks/*/history").authenticated()
+                 .requestMatchers(HttpMethod.GET, "/api/intelligence").authenticated()
+                 .requestMatchers(HttpMethod.PATCH, "/api/intelligence/watch", "/api/intelligence/read").authenticated()
                  .requestMatchers("/api/users/**").authenticated().anyRequest().denyAll();
             })
             .oauth2ResourceServer(o -> o.jwt(j -> {})).build();

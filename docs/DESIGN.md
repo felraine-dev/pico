@@ -105,3 +105,9 @@ Theme selection lives exclusively in Settings > Appearance after authentication.
 Login alone uses a theme-colored canvas mesh that stays still when reduced motion is enabled. Use PicoLoader for data loading and compact progress. The signed-in wordmark links home to the dashboard. Desktop sidebar collapse persists locally. Mobile uses the menu.
 
 Below 640px the login mesh uses fewer rows and broader waves. Stock period changes morph the line and fill over 560ms using screen coordinates. Hover readouts pause during the transition so only actual prices are inspectable. Reduced motion switches periods immediately.
+
+Ask Pico keeps the composer and suggested questions above an independently scrollable conversation. New replies appear at the top without expanding the page or shifting watchlist insights.
+
+Watchlist shows five symbols per page. Watchlist insights ranks the full list by absolute daily change before showing three per page. Page controls appear only for multiple pages. Questions and monitoring use all watched symbols.
+
+Notifications shows the latest 50 records in groups of five, newest first. The bell counts unread notifications across all available pages.

@@ -6,3 +6,5 @@
 
 - The shared collection uses fictional data and three ETF proxies. Provider access is opt-in and single-owner because free provider terms do not authorize a public market feed. See MARKETS.md.
 - Use market dates for daily bars and New York time for intraday points. Lifetime shows the available span with both endpoints preserved. No live open/closed indicator until an authoritative exchange calendar or clock is integrated.
+
+- Phase 3 uses a hybrid dated insights feed and rule-based Q&A. Start with one watchlist per account and feed, one inclusive one-shot USD target per symbol and automatic absolute daily moves of at least 3%. These are initial defaults. No paid assistant, predictions, background browser permissions or external delivery.
