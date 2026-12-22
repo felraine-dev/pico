@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, CircleHelp } from "lucide-react";
 import { Popover } from "radix-ui";
@@ -21,14 +22,54 @@ export function Failure({ error, retry }: { error: Error; retry: () => void }) {
   );
 }
 export function Info({ label, copy }: { label: string; copy: string }) {
+  const [mode, setMode] = useState<"closed" | "preview" | "pinned">("closed");
+  const timeout = useRef<number | undefined>(undefined);
+  function cancel() {
+    window.clearTimeout(timeout.current);
+  }
+  useEffect(() => () => window.clearTimeout(timeout.current), []);
+  function leave() {
+    cancel();
+    timeout.current = window.setTimeout(
+      () => setMode((old) => (old === "preview" ? "closed" : old)),
+      150,
+    );
+  }
   return (
-    <Popover.Root>
-      <Popover.Trigger className="inline-flex items-center gap-1.5 muted text-sm hover:underline">
+    <Popover.Root
+      open={mode !== "closed"}
+      onOpenChange={(open) => {
+        cancel();
+        setMode(open ? "pinned" : "closed");
+      }}
+    >
+      <Popover.Trigger
+        type="button"
+        onClick={(e) => {
+          if (mode === "preview") {
+            e.preventDefault();
+            cancel();
+            setMode("pinned");
+          }
+        }}
+        onPointerEnter={(e) => {
+          cancel();
+          if (e.pointerType === "mouse" && mode === "closed")
+            timeout.current = window.setTimeout(() => setMode("preview"), 250);
+        }}
+        onPointerLeave={leave}
+        className="inline-flex items-center gap-1.5 muted text-sm hover:underline"
+      >
         {label}
-        <CircleHelp size={15} />
+        <CircleHelp size={15} className="shrink-0 text-primary" />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
+          aria-label={label}
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          onCloseAutoFocus={(e) => e.preventDefault()}
+          onPointerEnter={cancel}
+          onPointerLeave={leave}
           sideOffset={8}
           collisionPadding={16}
           className="panel p-5 z-50 text-sm max-w-[min(20rem,88vw)] shadow-lg"

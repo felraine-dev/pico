@@ -1,6 +1,6 @@
 # pico. • Invest with understanding
 
-A beginner-friendly US stock education companion. Pico includes authentication, themes, a market dashboard, company search and interactive stock details. See [roadmap](docs/ROADMAP.md).
+A beginner-friendly US stock education companion. Pico includes authentication, themes, a market dashboard, company search interactive stock details, watchlists, private portfolios and inline explanations. Hover over or select a circled question mark to read about a metric. See [roadmap](docs/ROADMAP.md).
 
 ## Local setup in PowerShell
 
