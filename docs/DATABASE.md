@@ -8,3 +8,5 @@ V2 adds instruments (unique symbol, exchange, kind, normalized name and active f
 V3 adds watches and notifications scoped to the authenticated user and feed mode. Removing a watch also removes its optional target. Notification history remains. The unique daily movement index prevents repeated notices for the same symbol and bar date. Targets use NUMERIC(12,2). No provider prices are stored. The inbox displays 50 records. Set a retention policy before public deployment.
 
 V4 adds portfolios and portfolio_entries. Names are unique per owner ignoring case. The portfolio row lock serializes writes and revision prevents duplicate submissions from the same snapshot. Monetary amounts and fractional shares use NUMERIC. Records replay by date and then insertion ID. All writes validate balances before commit. See [portfolio methodology](PORTFOLIO.md).
+
+V5 was applied during local review. Keep the migration for Flyway compatibility and preserve previously saved completions. Pico no longer reads or writes completed_lessons.

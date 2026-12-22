@@ -47,7 +47,7 @@ Day 3:
 
 ### Phase 4 — Portfolio
 
-Ready for merge review on pico/portfolio. Manual USD transactions, weighted-average holdings, realized and unrealized results, dividends and allocation are implemented. Added confirmed edits and deletions, percentage gains, recent value history and allocation ring. All 16 browser tests passed. All 17 backend tests passed with isolated PostgreSQL and live Alpaca and Finnhub checks. Frontend lint and build passed. See [portfolio methodology](PORTFOLIO.md). Phase 5 is deferred.
+Merged through PR #3. Manual USD transactions, weighted-average holdings, realized and unrealized results, dividends and allocation are implemented. Added confirmed edits and deletions, percentage gains, recent value history and allocation ring. All 16 browser tests passed. All 17 backend tests passed with isolated PostgreSQL and live Alpaca and Finnhub checks. Frontend lint and build passed. See [portfolio methodology](PORTFOLIO.md).
 
 Day 4:
 
@@ -58,16 +58,9 @@ Day 4:
 - Profit and loss calculations.
 - Asset allocation.
 
-### Phase 5 — Education
+### Phase 5 — Contextual help
 
-Day 5:
-
-- Learn.
-- Lesson Details.
-- Glossary.
-- Interactive examples.
-- Knowledge checks.
-- Learning progress.
+Explain stock metrics and portfolio calculations beside their labels. The standalone course and glossary were retired after local review.
 
 ### Phase 6 — Analytics and Personalization
 

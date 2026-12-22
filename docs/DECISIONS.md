@@ -10,3 +10,5 @@
 - Phase 3 uses a hybrid dated insights feed and rule-based Q&A. Start with one watchlist per account and feed, one inclusive one-shot USD target per symbol and automatic absolute daily moves of at least 3%. These are initial defaults. No paid assistant, predictions, background browser permissions or external delivery.
 
 - Phase 4 uses manual USD records, explicit deposits, no borrowing or shorting, weighted-average basis, fractional shares and confirmed edits and deletions for any entry. This first version supports 20 portfolios per account and 5,000 entries per portfolio. See [calculation rules](PORTFOLIO.md).
+
+- Phase 5 uses inline help instead of a separate course. Learning progress endpoints are retired.
