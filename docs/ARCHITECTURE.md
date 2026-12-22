@@ -10,3 +10,5 @@ MarketController reads a fixed catalog. MarketService coordinates the MarketFeed
 Monitor checks watches every minute while Spring runs, using a single cached overview for eligible users. It locks watches per account after the provider call. A matched target creates a notification and disarms in the same transaction. Missing bars leave rules unchanged. WatchFeed limits symbols to the featured collection. Personal monitoring is owner-only. The bell polls every 20 seconds, including in background tabs when browser timers permit, and rechecks when the tab becomes visible. Assistant replies use local rules over authenticated data. Questions stay in page memory.
 
 PortfolioController scopes reads and mutations to JWT subjects. Ledger replays recorded entries using BigDecimal. Only the configured owner can use personal quotes. Other accounts retain their own records with unpriced holdings when a private feed is configured. No quotes or derived valuations are persisted.
+
+Market and portfolio views share the Info component. Explanations are bundled with the UI and require no API calls.

@@ -11,7 +11,7 @@ import {
 import { ArrowUpRight, ChevronLeft, Plus, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PicoLoader } from "@/components/common/PicoLoader";
-import { Failure } from "../markets/Shared";
+import { Failure, Info } from "../markets/Shared";
 import { money } from "../markets/data";
 import {
   field,
@@ -164,6 +164,25 @@ function GainPercent({ value }: { value: number | null }) {
   );
 }
 
+const explanations: Record<string, string> = {
+  Cash: "Money in this portfolio that is available to invest or withdraw.",
+  "Net deposits":
+    "Deposits minus withdrawals. Moving your own money in or out does not count as investment profit.",
+  "Realized P&L":
+    "Profit or loss on shares you sold. Pico subtracts selling fees and the cost of those shares from the sale proceeds.",
+  "Unrealized P&L":
+    "Profit or loss on shares you still own. This changes as prices move.",
+  Dividends: "Payments you recorded from companies or funds you own.",
+  "Avg. cost":
+    "Your remaining cost basis divided by the number of shares you own.",
+  "Cost basis":
+    "The purchase cost of the shares you still own, including buy fees. Pico uses the average cost when you sell part of a holding.",
+  "Open P&L":
+    "The current value of these shares minus their cost basis. This is also called unrealized profit or loss.",
+};
+function Term({ name }: { name: string }) {
+  return <Info label={name} copy={explanations[name]} />;
+}
 function Overview({ detail }: { detail: Detail }) {
   const { book, summary: s, source, entries } = detail;
   const url = "/transactions?portfolio=" + book.id;
@@ -197,7 +216,9 @@ function Overview({ detail }: { detail: Detail }) {
             Dividends: s.dividends,
           }).map(([name, value]) => (
             <div key={name}>
-              <dt className="muted text-sm">{name}</dt>
+              <dt className="muted text-sm">
+                <Term name={name} />
+              </dt>
               <dd className="mt-1 font-medium break-all">
                 {name.endsWith("P&L") ? (
                   <>
@@ -246,11 +267,17 @@ function Overview({ detail }: { detail: Detail }) {
             <div className="divide-y border-y">
               <div className="hidden lg:grid grid-cols-6 gap-x-3 py-3 text-sm muted text-right">
                 <span className="text-left">Holding</span>
-                <span>Avg. cost</span>
-                <span>Cost basis</span>
+                <span>
+                  <Term name="Avg. cost" />
+                </span>
+                <span>
+                  <Term name="Cost basis" />
+                </span>
                 <span>Market price</span>
                 <span>Value</span>
-                <span>Open P&L</span>
+                <span>
+                  <Term name="Open P&L" />
+                </span>
               </div>
               {s.holdings.map((h) => (
                 <section
@@ -267,11 +294,15 @@ function Overview({ detail }: { detail: Detail }) {
                     <p className="muted">{shares(h.shares)} shares</p>
                   </div>
                   <div>
-                    <p className="muted mb-1 lg:hidden">Avg. cost</p>
+                    <p className="muted mb-1 lg:hidden">
+                      <Term name="Avg. cost" />
+                    </p>
                     {unitPrice(h.average)}
                   </div>
                   <div>
-                    <p className="muted mb-1 lg:hidden">Cost basis</p>
+                    <p className="muted mb-1 lg:hidden">
+                      <Term name="Cost basis" />
+                    </p>
                     {money(h.basis)}
                   </div>
                   <div>
@@ -292,7 +323,9 @@ function Overview({ detail }: { detail: Detail }) {
                     {h.value === null ? "Unavailable" : money(h.value)}
                   </div>
                   <div>
-                    <p className="muted mb-1 lg:hidden">Open P&L</p>
+                    <p className="muted mb-1 lg:hidden">
+                      <Term name="Open P&L" />
+                    </p>
                     <Amount value={h.unrealized} />
                     <div>
                       <GainPercent value={h.gainPct} />
