@@ -4,6 +4,8 @@ import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   Bell,
   Bookmark,
+  Wallet,
+  ReceiptText,
   MessagesSquare,
   Menu,
   PanelLeftClose,
@@ -146,6 +148,8 @@ function Sidebar({
           [
             ["/markets", "Markets", ChartNoAxesCombined],
             ["/watchlist", "Watchlist", Bookmark],
+            ["/portfolios", "Portfolios", Wallet],
+            ["/transactions", "Transactions", ReceiptText],
             ["/assistant", "Pico Assistant", MessagesSquare],
             ["/notifications", "Notifications", Bell],
             ["/settings", "Settings", Settings],

@@ -166,6 +166,20 @@ test("watch a stock, set a target, ask Pico and read a notification", async ({
   await search.fill("apple");
   await page.getByText("Add to watchlist").click();
   await search.clear();
+  const savedIcon = page
+    .getByRole("button", { name: "Remove from watchlist" })
+    .locator("svg");
+  await expect(savedIcon).toBeVisible();
+  for (const [theme, color] of Object.entries({
+    midnight: "rgb(16, 185, 129)",
+    editorial: "rgb(54, 92, 69)",
+    sage: "rgb(82, 121, 111)",
+  })) {
+    await page.locator("html").evaluate((el, value) => {
+      el.dataset.theme = value;
+    }, theme);
+    await expect(savedIcon).toHaveCSS("color", color);
+  }
   await page.getByText("Set price alert").click();
   await page.getByLabel("Target in USD").fill("110");
   await page.getByText("Save alert").click();

@@ -111,3 +111,11 @@ Ask Pico keeps the composer and suggested questions above an independently scrol
 Watchlist shows five symbols per page. Watchlist insights ranks the full list by absolute daily change before showing three per page. Page controls appear only for multiple pages. Questions and monitoring use all watched symbols.
 
 Notifications shows the latest 50 records in groups of five, newest first. The bell counts unread notifications across all available pages.
+
+Portfolio details show cash and net deposits separately from profit. Dated prices and the feed label appear alongside holdings. Allocation includes cash. Unpriced holdings retain their cost basis and suppress incomplete totals. Transaction history shows ten records per page.
+
+Holdings share headings on desktop and show per-field labels on small screens. Value history supports mouse, keyboard and touch selection. The allocation ring and bars use matching theme colors and text percentages. Transaction amounts align independently of row actions. Both editing and deletion require confirmation.
+
+New portfolio opens a centered modal with focus on the name field. Transactions suggest held symbols on focus and search the existing Markets directory by name, ticker or alias after a brief typing pause. Select a suggestion by click or with the arrow keys and Enter. The browser tab uses the compact lowercase p and emerald dot.
+
+The transparent tab icon follows browser color preference with a near-black or off-white p and an emerald dot. The web manifest uses a separate dark rounded tile.
