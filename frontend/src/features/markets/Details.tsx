@@ -160,7 +160,7 @@ function Statistics({ quote }: { quote: Quote }) {
                   <dt>
                     <Info
                       label="P/E ratio"
-                      copy="Share price divided by earnings per share. A P/E of 20 means investors pay $20 per dollar of annual earnings. A loss can make this comparison misleading."
+                      copy="The price-to-earnings ratio divides the share price by annual earnings per share. A P/E of 20 means investors pay $20 per dollar of annual earnings. A loss can make this comparison misleading."
                     />
                   </dt>
                   <dd>{ratios.pe?.toFixed(2) ?? "Unavailable"}</dd>

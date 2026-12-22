@@ -287,7 +287,17 @@ test("markets search, chart ranges, throttling and recent visits", async ({
     }
     if (url.pathname.endsWith("/metrics"))
       return route.fulfill({
-        json: { high: 125, low: 66, averageVolume: 300 },
+        json: {
+          high: 125,
+          low: 66,
+          averageVolume: 300,
+          fundamentals: {
+            pe: 20,
+            eps: 5,
+            netMargin: 10,
+            fetchedAt: "2025-01-02",
+          },
+        },
       });
     if (url.pathname.endsWith("/history")) {
       if (url.searchParams.get("range") === "1W")
@@ -361,6 +371,33 @@ test("markets search, chart ranges, throttling and recent visits", async ({
   await expect(page.getByRole("alert")).toContainText("11 seconds");
   await page.getByText("Lifetime", { exact: true }).click();
   await expect(page.getByText(/Earliest available/)).toBeVisible();
+  const pe = page.getByRole("button", { name: "P/E ratio" });
+  for (const theme of ["sage", "editorial", "midnight"]) {
+    const accent = await page.evaluate((name) => {
+      document.documentElement.dataset.theme = name;
+      const probe = document.createElement("span");
+      probe.style.color = "var(--primary)";
+      document.body.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    }, theme);
+    await expect(pe.locator("svg")).toHaveCSS("color", accent);
+  }
+  const help = page.getByRole("dialog", { name: "P/E ratio" });
+  await pe.hover();
+  await expect(help).toContainText("price-to-earnings");
+  await page.mouse.move(0, 0);
+  await expect(help).toBeHidden();
+  await pe.press("Enter");
+  await expect(help).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(help).toBeHidden();
+  await page.setViewportSize({ width: 375, height: 800 });
+  await pe.click();
+  await expect(help).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.getByRole("link", { name: "Pico" }).first().click();
   await expect(page.getByText("Recently viewed")).toBeVisible();
 });

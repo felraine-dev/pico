@@ -119,3 +119,5 @@ Holdings share headings on desktop and show per-field labels on small screens. V
 New portfolio opens a centered modal with focus on the name field. Transactions suggest held symbols on focus and search the existing Markets directory by name, ticker or alias after a brief typing pause. Select a suggestion by click or with the arrow keys and Enter. The browser tab uses the compact lowercase p and emerald dot.
 
 The transparent tab icon follows browser color preference with a near-black or off-white p and an emerald dot. The web manifest uses a separate dark rounded tile.
+
+Circled question marks beside financial terms preview explanations on hover. Click or tap to keep one open. Escape or an outside click dismisses it.

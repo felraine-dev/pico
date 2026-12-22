@@ -66,15 +66,9 @@ The complete application will eventually contain the following 18 pages.
 13. Notifications — /notifications
 14. Analytics — /analytics
 
-### Education
-
-15. Learn — /learn
-16. Lesson Details — /learn/:lessonId
-17. Glossary — /glossary
-
 ### Account
 
-18. Settings — /settings
+15. Settings — /settings
 
 Use modals, dialogs, and side panels for secondary actions instead of unnecessarily creating additional pages.
 
