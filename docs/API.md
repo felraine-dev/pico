@@ -23,3 +23,10 @@ Browser login and registration also set pico_session scoped to /api/auth/session
 
 ## Intelligence
 Bearer authentication and personal feed restrictions apply. GET /api/intelligence returns source, watches and the newest 50 notices. PATCH /api/intelligence/watch takes an uppercase featured symbol and action WATCH, REMOVE, ALERT or CANCEL. Only ALERT takes direction ABOVE or BELOW (inclusive) and a positive USD target with up to two decimals. WATCH returns 409 at 20 symbols. PATCH /api/intelligence/read takes a notification UUID in id. Successful writes return 200 with an empty body.
+
+## Phase 4
+All portfolio endpoints require bearer authentication. GET /api/portfolios returns the caller’s books. POST a name (1–60 characters) there to create one. GET /api/portfolios/{id} returns the book, summary, quote source and entries ordered newest transaction date first. Another user's book returns 404.
+
+POST /api/portfolios/{id}/entries with revision, day (ISO date), kind, amount and fee. BUY and SELL also require symbol and quantity. Their amount is the execution price per share. DIVIDEND requires a symbol and the total credited. DEPOSIT and WITHDRAW take a cash amount. Cash entries require a zero fee. POST /api/portfolios/{id}/undo with revision and entryId to reverse the most recently recorded entry. Success returns an empty 200. Reload after a stale revision (409). Invalid ledger changes return 422 without changing the book.
+
+Portfolio detail includes history (day and nullable value), summary gainPct, realizedPct and openPct, and holding gainPct. Percentages use percentage points. PATCH /api/portfolios/{id}/entries/{entryId} takes the complete creation payload including revision. POST /api/portfolios/{id}/remove takes entryId and revision. Both revalidate the edited ledger and reject invalid balances with 422.

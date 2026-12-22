@@ -1,0 +1,8 @@
+{
+  "name": "Pico",
+  "short_name": "Pico",
+  "start_url": "/",
+  "icons": [
+    { "src": "/pico-app.svg", "type": "image/svg+xml", "sizes": "any" }
+  ]
+}
