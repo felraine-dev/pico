@@ -60,3 +60,7 @@ For local stock and ETF search set PICO_DIRECTORY_SYNC=true before starting the 
 ## Phase 3 preview
 
 Open Watchlist and search for a featured symbol. Set a one-time USD target or open Pico Assistant to ask about the ticker, your alerts or the largest daily moves. The bell opens Notifications. The server checks the latest available daily bars once a minute while running. A condition can fire on the first check. A cached, delayed or illustrative bar can predate the alert. This does not track every intraday crossing. Demo data is fixed. See [API](docs/API.md) and [architecture](docs/ARCHITECTURE.md).
+
+## Phase 4 preview
+
+Open Portfolios, create a book, then record a cash deposit before adding purchases. Transactions lets you switch books and review, edit or delete entries. Portfolio details show cash, holdings, profit and allocation. See [calculation rules and testing](docs/PORTFOLIO.md).

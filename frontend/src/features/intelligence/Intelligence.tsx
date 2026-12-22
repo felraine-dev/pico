@@ -56,7 +56,11 @@ export function WatchButton({ symbol }: { symbol: string }) {
           edit.mutate({ symbol, action: watch ? "REMOVE" : "WATCH" });
         }}
       >
-        {watch ? <BookmarkCheck size={17} /> : <Bookmark size={17} />}
+        {watch ? (
+          <BookmarkCheck size={17} className="text-primary" />
+        ) : (
+          <Bookmark size={17} />
+        )}
         {watch ? "Remove from watchlist" : "Add to watchlist"}
       </Button>
       {edit.error && <p role="alert">{edit.error.message}</p>}

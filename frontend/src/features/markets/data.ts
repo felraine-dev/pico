@@ -86,16 +86,22 @@ export const date = (time: string | number) =>
     timeZone: "America/New_York",
   });
 
-export function useMarket<T>(path: string, refresh: number | false = false) {
+export function useMarket<T>(
+  path: string,
+  refresh: number | false = false,
+  enabled = true,
+) {
   const { session, logout } = useTheme();
   return useQuery<T>({
     queryKey: ["markets", session?.user.email, path],
+    enabled,
     refetchInterval: refresh,
     refetchIntervalInBackground: path === "/intelligence" && !!refresh,
     staleTime: 120000,
     gcTime: path.includes("/history?") ? 120000 : 0,
     retry: false,
-    refetchOnWindowFocus: path === "/intelligence" && refresh ? "always" : false,
+    refetchOnWindowFocus:
+      path === "/intelligence" && refresh ? "always" : false,
     queryFn: async ({ signal }) => {
       const response = await fetch(
         (import.meta.env.VITE_API_URL || "http://localhost:8080/api") + path,
