@@ -32,7 +32,8 @@ final class TrafficFilter extends OncePerRequestFilter {
                 chain.doFilter(req,res);
                 return;
             }
-            key = jwt.getName() + ":" + path.substring(path.lastIndexOf('/') + 1);
+            key = jwt.getName() + ":" + (path.startsWith("/api/portfolios/")
+                ? "portfolios" : path.substring(path.lastIndexOf('/') + 1));
             max = path.endsWith("/history") ? 10 : path.endsWith("/overview") ? 15 : 30;
         } else if (path.equals("/api/auth/register")) {
             key += ":register";

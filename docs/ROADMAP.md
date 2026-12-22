@@ -1,5 +1,5 @@
 # Pico roadmap
-Phase 1 complete. Phase 2 merged through PR #1. Dashboard, scheduled Nasdaq directory, paginated search, catalog, search, price history, metric explanations, throttling and optional personal adapters implemented. All 10 backend tests passed with isolated PostgreSQL and live provider checks enabled. All 11 browser tests passed in the full run, and the revised login waves test passed separately. Local Edge walkthrough verified all periods and a real HTTP 429. Alpaca delayed SIP overview and history passed a local provider check. Finnhub passed a combined controller test with live Alpaca data. Pending exchange clock, broader price coverage and public data rights. Phase 3 is ready for merge review on codex/intelligence. Private watchlists, one-time price alerts, scheduled monitoring, in-app notifications and a rule-based assistant with watchlist insights are implemented. All 15 browser tests and 11 backend tests passed locally, including isolated PostgreSQL and live provider checks. Frontend lint and production build passed.
+Phase 1 complete. Phase 2 merged through PR #1. Dashboard, scheduled Nasdaq directory, paginated search, catalog, search, price history, metric explanations, throttling and optional personal adapters implemented. All 10 backend tests passed with isolated PostgreSQL and live provider checks enabled. All 11 browser tests passed in the full run, and the revised login waves test passed separately. Local Edge walkthrough verified all periods and a real HTTP 429. Alpaca delayed SIP overview and history passed a local provider check. Finnhub passed a combined controller test with live Alpaca data. Pending exchange clock, broader price coverage and public data rights. Phase 3 merged through PR #2. Private watchlists, one-time price alerts, scheduled monitoring, in-app notifications and a rule-based assistant with watchlist insights are implemented. All 15 browser tests and 11 backend tests passed locally, including isolated PostgreSQL and live provider checks. Frontend lint and production build passed.
 ## 12. Development roadmap
 
 ### Phase 1 — Foundation and Authentication
@@ -46,6 +46,8 @@ Day 3:
 - Stock monitoring engine.
 
 ### Phase 4 — Portfolio
+
+Ready for merge review on pico/portfolio. Manual USD transactions, weighted-average holdings, realized and unrealized results, dividends and allocation are implemented. Added confirmed edits and deletions, percentage gains, recent value history and allocation ring. All 16 browser tests passed. All 17 backend tests passed with isolated PostgreSQL and live Alpaca and Finnhub checks. Frontend lint and build passed. See [portfolio methodology](PORTFOLIO.md). Phase 5 is deferred.
 
 Day 4:
 

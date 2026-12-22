@@ -49,12 +49,22 @@
 [data-theme] {
   --chart-1: var(--primary);
   --chart-2: var(--foreground);
+  --portfolio-blue: #78a5ed;
+  --portfolio-gold: #e5b862;
+  --portfolio-purple: #b69beb;
+  --portfolio-coral: #e98783;
   --accent: color-mix(in srgb, var(--primary) 10%, var(--card));
   --secondary-text: color-mix(
     in srgb,
     var(--muted-foreground) 82%,
     var(--foreground)
   );
+}
+[data-theme="sage"], [data-theme="editorial"] {
+  --portfolio-blue: #476999;
+  --portfolio-gold: #976719;
+  --portfolio-purple: #765696;
+  --portfolio-coral: #ad5248;
 }
 @theme inline {
   --font-sans: "Inter Variable", sans-serif;
@@ -199,10 +209,10 @@
 .questions h2 {
   font-size: clamp(2.2rem, 4vw, 3.4rem);
 }
-details + details {
+.questions details + details {
   border-top: 1px solid var(--border);
 }
-summary {
+.questions summary {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -211,19 +221,19 @@ summary {
   font-weight: 500;
   padding-block: 1.4rem;
 }
-summary span {
+.questions summary span {
   grid-column: 1/-1;
 }
-summary::-webkit-details-marker {
+.questions summary::-webkit-details-marker {
   display: none;
 }
-summary svg {
+.questions summary svg {
   transition: transform 0.2s;
 }
-details[open] svg {
+.questions details[open] svg {
   transform: rotate(45deg);
 }
-details p {
+.questions details p {
   padding: 0 1rem 1.5rem 0;
   line-height: 1.7;
 }
@@ -237,14 +247,14 @@ details p {
   .questions {
     grid-template-columns: 2fr 3fr;
   }
-  summary {
+  .questions summary {
     grid-template-columns: 6rem 1fr auto;
     font-size: 1.05rem;
   }
-  summary span {
+  .questions summary span {
     grid-column: auto;
   }
-  details p {
+  .questions details p {
     padding-inline: 6.45rem 2rem;
   }
 }

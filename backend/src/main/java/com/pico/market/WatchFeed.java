@@ -29,6 +29,20 @@ public class WatchFeed {
 
     public record Close(LocalDate day, BigDecimal price, BigDecimal previous) {}
 
+    public SortedMap<LocalDate,Map<String,Close>> recent(UUID user) {
+        validate(user, null);
+        var days = new TreeMap<LocalDate,Map<String,Close>>();
+        market.load(MarketFeed.Batch.OVERVIEW, "").forEach((symbol, bars) -> {
+            BigDecimal previous = null;
+            for (var bar : bars) {
+                days.computeIfAbsent(bar.day(), ignored -> new HashMap<>())
+                    .put(symbol, new Close(bar.day(), bar.close(), previous));
+                previous = bar.close();
+            }
+        });
+        return days;
+    }
+
     public Map<String, Close> snapshot() {
         var result = new HashMap<String, Close>();
         market.load(MarketFeed.Batch.OVERVIEW, "").forEach((symbol, bars) -> {
