@@ -33,7 +33,7 @@ class AlpacaFeed implements MarketFeed {
             case INTRADAY -> today.minusDays(8);
             case OVERVIEW -> today.minusDays(16);
         };
-        String symbols = batch == Batch.OVERVIEW
+        String symbols = batch == Batch.OVERVIEW && symbol.isEmpty()
             ? String.join(",",Catalog.ALL.stream().map(Catalog::symbol).toList()) : symbol;
         String url = "https://data.alpaca.markets/v2/stocks/bars?feed=sip&adjustment=split&limit=10000"
             + "&symbols=" + symbols + "&start=" + start + "&end=" + end

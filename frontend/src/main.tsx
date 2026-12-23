@@ -23,6 +23,7 @@ import { Intelligence } from "@/features/intelligence/Intelligence";
 const Details = lazy(() =>
   import("@/features/markets/Details").then((m) => ({ default: m.Details })),
 );
+const Planner = lazy(() => import("@/features/planner/Planner"));
 const query = new QueryClient();
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={query}>
@@ -42,13 +43,25 @@ createRoot(document.getElementById("root")!).render(
             <Route path="register" element={<Auth signup />} />
           </Route>
           <Route element={<ProtectedShell />}>
+            <Route
+              path="planner"
+              element={
+                <Suspense fallback={<LoadingState />}>
+                  <Planner />
+                </Suspense>
+              }
+            />
             <Route path="dashboard" element={<Explore dashboard />} />
+            <Route
+              path="analytics"
+              element={<PortfolioPage view="analytics" />}
+            />
             <Route path="markets" element={<Explore />} />
             <Route path="portfolios" element={<Portfolios />} />
             <Route path="portfolios/:id" element={<PortfolioPage />} />
             <Route
               path="transactions"
-              element={<PortfolioPage transactions />}
+              element={<PortfolioPage view="transactions" />}
             />
             {(["watchlist", "assistant", "notifications"] as const).map(
               (page) => (

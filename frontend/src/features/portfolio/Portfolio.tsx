@@ -1,4 +1,5 @@
-import { ValueHistory, Allocation } from "./Charts";
+import { Analytics } from "../analytics/Analytics";
+import { ValueHistory, Allocation, PriceStatus } from "./Charts";
 import { displayDate } from "./data";
 import { useState } from "react";
 import { Dialog } from "radix-ui";
@@ -197,7 +198,12 @@ function Overview({ detail }: { detail: Detail }) {
           </Link>
         </Button>
       </div>
-      <p className="text-sm muted mt-3">{source} · USD</p>
+      <p className="text-sm muted mt-3">
+        {source} · USD ·{" "}
+        <Link className="underline" to={"/analytics?portfolio=" + book.id}>
+          View analytics
+        </Link>
+      </p>
       <section className="panel p-5 sm:p-7 mt-7">
         <p className="muted text-sm">Portfolio value</p>
         <p className="text-3xl sm:text-4xl font-medium tracking-tight my-2 break-all">
@@ -239,13 +245,7 @@ function Overview({ detail }: { detail: Detail }) {
           ))}
         </dl>
       </section>
-      {s.value === null && (
-        <p className="mt-5 text-sm muted">
-          Some closing prices are unavailable. Totals and allocation will appear
-          once every holding has a price. Your cash and recorded costs are still
-          available.
-        </p>
-      )}
+      <PriceStatus detail={detail} />
       {!entries.length ? (
         <section className="mt-9">
           <h2 className="market-heading">Start with a deposit</h2>
@@ -361,30 +361,28 @@ function Overview({ detail }: { detail: Detail }) {
   );
 }
 
-function Selected({ id, transactions }: { id: string; transactions: boolean }) {
-  const query = usePortfolio(id);
+type View = "overview" | "transactions" | "analytics";
+function Selected({ id, view }: { id: string; view: View }) {
+  const query = usePortfolio(id, view === "analytics");
   if (query.error) return <Failure error={query.error} retry={query.refetch} />;
   if (!query.data) return <PicoLoader />;
-  return transactions ? (
+  if (view === "analytics")
+    return <Analytics detail={query.data} pending={query.isPlaceholderData} />;
+  return view === "transactions" ? (
     <Transactions detail={query.data} />
   ) : (
     <Overview detail={query.data} />
   );
 }
 
-export function PortfolioPage({
-  transactions = false,
-}: {
-  transactions?: boolean;
-}) {
+export function PortfolioPage({ view = "overview" }: { view?: View }) {
   const { id } = useParams();
   const [params, set] = useSearchParams();
   const books = useBooks();
   if (books.error) return <Failure error={books.error} retry={books.refetch} />;
   if (!books.data) return <PicoLoader />;
-  const selected = transactions
-    ? (params.get("portfolio") ?? books.data[0]?.id)
-    : id;
+  const selected =
+    view !== "overview" ? (params.get("portfolio") ?? books.data[0]?.id) : id;
   return (
     <article className="market [overflow-wrap:anywhere]">
       <Link
@@ -393,9 +391,11 @@ export function PortfolioPage({
       >
         <ChevronLeft size={16} /> Portfolios
       </Link>
-      {transactions && (
+      {view !== "overview" && (
         <div className="flex justify-between items-center flex-wrap gap-4 mb-5">
-          <h1 className="market-title">Transactions</h1>
+          <h1 className="market-title">
+            {view === "analytics" ? "Analytics" : "Transactions"}
+          </h1>
           {selected && (
             <label className="flex items-center gap-3 max-w-full min-w-0">
               <span className="text-sm muted">Portfolio</span>
@@ -415,7 +415,11 @@ export function PortfolioPage({
         </div>
       )}
       {selected && books.data.some((b) => b.id === selected) ? (
-        <Selected key={selected} id={selected} transactions={transactions} />
+        <Selected
+          key={view === "analytics" ? "analytics" : selected}
+          id={selected}
+          view={view}
+        />
       ) : (
         <Link to="/portfolios" className="block underline">
           Choose or create a portfolio

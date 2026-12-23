@@ -12,6 +12,13 @@ class AlpacaConnectionTest {
         var feed = new AlpacaFeed(new ObjectMapper(), System.getenv("ALPACA_KEY"), System.getenv("ALPACA_SECRET"));
         var service = new MarketService(feed);
         assertTrue(service.personalOnly());
+        var owner = java.util.UUID.randomUUID();
+        var watch = new WatchFeed(service, owner.toString());
+        var days = watch.recent(owner, java.util.Set.of("SA","AAPL"));
+        assertTrue(days.values().stream().anyMatch(day -> day.containsKey("SA") &&
+            day.get("SA").price().signum() > 0 && day.containsKey("SPY")));
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+            () -> watch.recent(java.util.UUID.randomUUID(), java.util.Set.of("SA")));
         var overview = service.load(MarketFeed.Batch.OVERVIEW,"");
         System.out.println("Alpaca daily series: " + overview.size());
         for (String ticker : List.of("AAPL","MSFT","VOO")) {

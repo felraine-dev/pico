@@ -5,6 +5,8 @@ import {
   Bell,
   Bookmark,
   Wallet,
+  Calculator,
+  ChartPie,
   ReceiptText,
   MessagesSquare,
   Menu,
@@ -149,6 +151,8 @@ function Sidebar({
             ["/markets", "Markets", ChartNoAxesCombined],
             ["/watchlist", "Watchlist", Bookmark],
             ["/portfolios", "Portfolios", Wallet],
+            ["/analytics", "Analytics", ChartPie],
+            ["/planner", "Trade Planner", Calculator],
             ["/transactions", "Transactions", ReceiptText],
             ["/assistant", "Pico Assistant", MessagesSquare],
             ["/notifications", "Notifications", Bell],
@@ -177,7 +181,10 @@ function MobileNavigation() {
       <Popover.Trigger aria-label="Menu" className="md:hidden">
         <Menu />
       </Popover.Trigger>
-      <Popover.Content className="panel" align="start">
+      <Popover.Content
+        className="panel max-h-[80dvh] overflow-y-auto"
+        align="start"
+      >
         <Sidebar />
       </Popover.Content>
     </Popover.Root>
@@ -266,7 +273,7 @@ export function ProtectedShell() {
     <div className="flex min-h-screen">
       <aside
         className={
-          "hidden md:block shrink-0 border-r sticky top-0 h-screen transition-[width] " +
+          "hidden md:block shrink-0 border-r sticky top-0 h-screen overflow-y-auto transition-[width] " +
           (collapsed ? "w-18" : "w-60")
         }
       >

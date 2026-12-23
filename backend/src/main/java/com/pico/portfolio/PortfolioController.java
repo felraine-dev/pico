@@ -26,7 +26,7 @@ public class PortfolioController {
 
     record Name(@NotBlank @Size(max=60) String name) {}
     record Book(UUID id, String name, int revision) {}
-    record Detail(Book book, Summary summary, String source, List<Entry> entries, List<Valuation> history) {}
+    record Detail(Book book, Summary summary, String source, List<Entry> entries, List<Valuation> history, Analytics analytics) {}
     record RecordEntry(@NotNull @PositiveOrZero Integer revision, @NotNull @PastOrPresent LocalDate day,
         @NotNull Kind kind, @Pattern(regexp="[A-Z][A-Z0-9.-]{0,11}") String symbol,
         @Positive @Digits(integer=9,fraction=6) BigDecimal quantity,
@@ -83,7 +83,13 @@ public class PortfolioController {
             source = "Prices unavailable";
             if (feed.permitted(user)) {
                 try {
-                    days = feed.recent(user);
+                    var requested = new TreeSet<>(ledger.openSymbols());
+                    var cutoff = LocalDate.now(java.time.ZoneId.of("America/New_York")).minusDays(16);
+                    for (var entry : history) {
+                        if (entry.kind() == Kind.SELL && !entry.day().isBefore(cutoff))
+                            requested.add(entry.symbol());
+                    }
+                    days = feed.recent(user, requested);
                     days.values().forEach(quotes::putAll);
                     source = feed.source();
                 } catch (ResponseStatusException e) {
@@ -91,7 +97,10 @@ public class PortfolioController {
                 }
             }
         }
-        return new Detail(portfolio,ledger.summarize(quotes),source,history.reversed(),Ledger.history(history,days));
+        var summary = ledger.summarize(quotes);
+        var values = Ledger.history(history, days);
+        return new Detail(portfolio, summary, source, history.reversed(), values,
+            Analytics.build(summary, history, values, days));
     }
 
     private void advance(UUID user, UUID id, int revision) {

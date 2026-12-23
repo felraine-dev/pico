@@ -20,6 +20,43 @@ class LedgerTest {
         assertEquals(0,new BigDecimal(expected).compareTo(actual),expected+" vs "+actual);
     }
 
+    @Test void analyticsUsesSharedDatesAfterTransfers() {
+        var later = day.plusDays(1);
+        var end = day.plusDays(2);
+        var rows = List.of(deposit, buy, new Entry(3,later,DEPOSIT,null,null,BigDecimal.TEN,BigDecimal.ZERO),
+            new Entry(4,end,DIVIDEND,"AAPL",null,new BigDecimal("2"),BigDecimal.ZERO));
+        var days = new TreeMap<LocalDate,Map<String,Close>>();
+        for (var d : List.of(day,later,end))
+            days.put(d,Map.of("AAPL",new Close(d,new BigDecimal(d.equals(end)?"110":"100"),null),
+                "SPY",new Close(d,new BigDecimal(d.equals(end)?"95":"100"),null)));
+        var summary = Ledger.replay(rows).summarize(days.get(end));
+        var values = Ledger.history(rows,days);
+        var a = Analytics.build(summary,rows,values,days);
+        assertEquals(3,a.comparisons().get("SPY").size());
+        equalsMoney("0",a.comparisons().get("SPY").get(1).portfolio());
+        equalsMoney("2.18",a.comparisons().get("SPY").getLast().portfolio());
+        equalsMoney("-5",a.comparisons().get("SPY").getLast().benchmark());
+        equalsMoney("2",a.income().get("AAPL"));
+        equalsMoney("21.36",a.sectors().get("Technology"));
+        assertTrue(Analytics.build(summary,rows,values,Map.of()).comparisons().isEmpty());
+    }
+
+    @Test void transfersAcrossMissingClosesPreserveGrowth() {
+        var end = day.plusDays(3);
+        var rows = List.of(deposit,
+            new Entry(2,day.plusDays(2),DEPOSIT,null,null,new BigDecimal("1000"),BigDecimal.ZERO),
+            new Entry(3,end,WITHDRAW,null,null,new BigDecimal("250"),BigDecimal.ZERO));
+        var days = new TreeMap<LocalDate,Map<String,Close>>();
+        for (var d : List.of(day,day.plusDays(1),end))
+            days.put(d,Map.of("QQQ",new Close(d,BigDecimal.TEN,null)));
+        var values = List.of(new Valuation(day,new BigDecimal("1000")),
+            new Valuation(day.plusDays(1),new BigDecimal("1100")),new Valuation(end,new BigDecimal("1850")));
+        var points = Analytics.build(replay(rows).summarize(Map.of()),rows,values,days).comparisons().get("QQQ");
+        assertEquals(3,points.size());
+        equalsMoney("10",points.getLast().portfolio());
+        equalsMoney("0",points.getLast().benchmark());
+    }
+
     @Test void weightedAveragePartialSaleFeesAndCashFlows() {
         var result = Ledger.replay(List.of(deposit,buy,entry(BUY,"2","150","2"),
             entry(SELL,"1.5","140","1"),entry(DIVIDEND,"0","10","0"),entry(WITHDRAW,"0","15","0")))
@@ -56,6 +93,24 @@ class LedgerTest {
         assertTrue(result.holdings().isEmpty());
         equalsMoney("-0.01",result.realized());
         equalsMoney("100",result.cashWeight());
+    }
+
+    @Test void transfersDuringMarketClosureWaitForNextCloseInHistory() {
+        var next = day.plusDays(4);
+        var days = new TreeMap<LocalDate,Map<String,Close>>();
+        days.put(day,Map.of("AAPL",new Close(day,new BigDecimal("110"),null)));
+        var rows = List.of(deposit,buy,
+            new Entry(3,day.plusDays(1),DEPOSIT,null,null,BigDecimal.TEN,BigDecimal.ZERO),
+            new Entry(4,day.plusDays(3),WITHDRAW,null,null,BigDecimal.ONE,BigDecimal.ZERO));
+        var current = replay(rows).summarize(days.get(day));
+        equalsMoney("1027",current.value());
+        equalsMoney("202",current.holdings().getFirst().basis());
+        assertEquals(1,history(rows,days).size());
+        days.put(next,Map.of("AAPL",new Close(next,new BigDecimal("115"),null)));
+        var values = history(rows,days);
+        assertEquals(2,values.size());
+        equalsMoney("1018",values.getFirst().value());
+        equalsMoney("1037",values.getLast().value());
     }
 
     @Test void missingPricesDoNotTurnIntoLosses() {
