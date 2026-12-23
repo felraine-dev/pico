@@ -12,3 +12,5 @@
 - Phase 4 uses manual USD records, explicit deposits, no borrowing or shorting, weighted-average basis, fractional shares and confirmed edits and deletions for any entry. This first version supports 20 portfolios per account and 5,000 entries per portfolio. See [calculation rules](PORTFOLIO.md).
 
 - Phase 5 uses inline help instead of a separate course. Learning progress endpoints are retired.
+
+- Phase 6B uses a stateless USD calculator. Users enter scenario prices and optional prior shares and total basis manually. No brokerage connection, live price default or prediction is involved.

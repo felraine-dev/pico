@@ -14,7 +14,7 @@ Pico tracks manual records in USD. It never submits orders. Enter deposits befor
 
 ## Data limitations
 
-Pico accepts US directory symbols. Only featured symbols have overview quotes. A missing price leaves total value, total gain, total unrealized profit and allocation unavailable. Individual costs, cash, dividends and realized results remain available. The interface labels the active quote source and dates. Demo valuations use fictional prices. Prices may be delayed or from different dates, including dates before a recorded purchase. Automatic corporate actions, currency conversion and tax-lot accounting are outside this version. Enter quantities and prices adjusted for splits.
+Pico accepts US directory symbols. The illustrative feed covers only featured symbols. A missing price leaves total value, total gain, total unrealized profit and allocation unavailable. Individual costs, cash, dividends and realized results remain available. The interface labels the active quote source and dates. Demo valuations use fictional prices. Prices may be delayed or from different dates, including dates before a recorded purchase. Automatic corporate actions, currency conversion and tax-lot accounting are outside this version. Enter quantities and prices adjusted for splits.
 
 ## Local checks
 
@@ -29,3 +29,17 @@ Total gain as a percentage divides dollar gain by positive net deposits. This si
 ## Recent value history
 
 The chart uses the most recent 16 available observations at most. The overview feed covers about two weeks. For each market date Pico replays all entries through that date and sums cash and same-day closing values. Missing prices for open positions produce gaps. Cash-only transaction dates can also appear. The chart uses equally spaced observations and includes deposits and withdrawals. The summary can differ from the last plotted date because it includes newer entries using the latest available quotes.
+
+## Phase 6A analytics
+
+The comparison uses up to 16 recent valuations. Each ETF comparison starts at the first shared close with positive portfolio value. Multiply successive (ending value + withdrawals) / (starting value + deposits) factors and subtract one for cumulative return. This approximates transfer timing between shared closes, including across missing prices. Zero capital leaves growth unchanged. Recorded dividends and fees affect returns. ETF changes use prices only. The value history separately includes transfers.
+
+Open holdings rank by unrealized gain relative to remaining basis, over potentially different ownership periods. Lifetime dividend totals include sold positions. Sector weights include cash and use catalog classifications, with ETFs grouped separately and no underlying exposure estimates. Missing holding prices suppress allocation.
+
+The configured Alpaca owner gets additional recent closing prices for open positions and recent sales outside the featured catalog. Missing quotes are identified by symbol. Purchase costs never substitute for market prices.
+
+Portfolio and Analytics refresh every three minutes while visible. On weekends and market holidays, the current balance uses the latest available close per holding and includes newly recorded transactions. History waits for actual closes before valuing those positions. Missing prices never change manual execution prices.
+
+## Trade Planner
+
+Simulations have no portfolio writes or order execution. Budget sizing rounds (budget − buy fee) / entry price down to six decimal places. Gross buy and sale values round to cents using half-even rounding. New basis equals prior total basis plus gross purchase and buy fee. Average cost divides new basis by total shares. The optional exit sells all shares. Profit subtracts sale fee and total basis from gross proceeds. Return is profit divided by total basis as a percentage. Taxes and slippage are excluded.
