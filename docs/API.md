@@ -30,3 +30,11 @@ All portfolio endpoints require bearer authentication. GET /api/portfolios retur
 POST /api/portfolios/{id}/entries with revision, day (ISO date), kind, amount and fee. BUY and SELL also require symbol and quantity. Their amount is the execution price per share. DIVIDEND requires a symbol and the total credited. DEPOSIT and WITHDRAW take a cash amount. Cash entries require a zero fee. POST /api/portfolios/{id}/undo with revision and entryId to reverse the most recently recorded entry. Success returns an empty 200. Reload after a stale revision (409). Invalid ledger changes return 422 without changing the book.
 
 Portfolio detail includes history (day and nullable value), summary gainPct, realizedPct and openPct, and holding gainPct. Percentages use percentage points. PATCH /api/portfolios/{id}/entries/{entryId} takes the complete creation payload including revision. POST /api/portfolios/{id}/remove takes entryId and revision. Both revalidate the edited ledger and reject invalid balances with 422.
+
+## Phase 6A
+
+GET /api/portfolios/{id} includes analytics for the authenticated owner. comparisons maps ETF symbols to dated portfolio and benchmark percentage changes. sectors maps labels to percentage weights and income maps symbols to recorded lifetime USD dividends. Empty collections indicate unavailable or absent data.
+
+## Phase 6B
+
+Authenticated POST /api/planner accepts exactly one of shares or budget, plus entry, buyFee, sellFee, held and basis. Use zero for unused fees and existing position fields. Optional exit enables sale estimates. All prices are manual USD amounts. Response fields are shares, cost, remaining, totalShares, totalBasis, average, proceeds, profit and percent. Invalid inputs return 400 or 422.

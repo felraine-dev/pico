@@ -2,6 +2,41 @@ import { useState } from "react";
 import { money } from "../markets/data";
 import { displayDate, type Detail } from "./data";
 
+export function PriceStatus({ detail }: { detail: Detail }) {
+  const holdings = detail.summary.holdings;
+  if (!holdings.length) return null;
+  const dates = holdings.flatMap((h) => (h.quote ? [h.quote.day] : [])).sort();
+  const first = dates[0],
+    last = dates.at(-1);
+  const missing = holdings.filter((h) => !h.quote).map((h) => h.symbol);
+  const newer = last && detail.entries.some((e) => e.day > last);
+  return (
+    <div className="muted text-sm my-4 space-y-1" role="status">
+      {last && (
+        <p>
+          Latest available closes ·{" "}
+          {first !== last ? displayDate(first) + " – " : ""}
+          {displayDate(last)}. Weekends and market holidays use the previous
+          available close.
+        </p>
+      )}
+      {newer && (
+        <p>
+          Recent transactions are included in your balance. The chart will
+          reflect them when new closes arrive.
+        </p>
+      )}
+      {missing.length > 0 && (
+        <p>
+          Missing closing prices for {missing.join(", ")}. Totals and allocation
+          need a price for every holding. Cash and recorded costs are still
+          available.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function ValueHistory({ points }: { points: Detail["history"] }) {
   const [selected, setSelected] = useState<number | null>(null);
   const values = points.flatMap((p) => (p.value === null ? [] : [p.value]));
@@ -30,8 +65,9 @@ export function ValueHistory({ points }: { points: Detail["history"] }) {
       </div>
       {values.length < 2 ? (
         <p className="text-sm muted mt-3">
-          The chart needs values on at least two dates. Daily prices must be
-          available for every open holding.
+          {values.length === 1 && "One valuation is available. "}The chart will
+          appear when two dates have complete prices. Your recorded transaction
+          prices stay unchanged.
         </p>
       ) : (
         <>
@@ -164,7 +200,9 @@ export function ValueHistory({ points }: { points: Detail["history"] }) {
           </div>
           <p className="mt-3 text-xs muted">
             Recent daily values include deposits and withdrawals. Select a date
-            to inspect it. Missing closes leave gaps.
+            to inspect it.{" "}
+            {points.some((p) => p.value === null) &&
+              "Gaps mark dates with missing prices."}
           </p>
         </>
       )}
