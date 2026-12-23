@@ -60,36 +60,42 @@ Day 4:
 
 ### Phase 5 — Contextual help
 
-Explain stock metrics and portfolio calculations beside their labels. The standalone course and glossary were retired after local review.
+Merged through PR #4. Explain stock metrics and portfolio calculations beside their labels. The standalone course and glossary were retired after local review.
 
-### Phase 6 — Analytics and Personalization
+### Phase 6 — Analytics and Trade Planner
 
 Day 6:
 
-- Analytics.
-- Trade Planner.
-- Settings.
-- Beginner and advanced display modes.
-- User preferences.
-- Responsive refinements.
+- 6A — Analytics implemented locally for review. Transfer-adjusted ETF comparisons, value history, sector and asset allocation, open holding rankings, dividend income and largest position weight.
+- 6B — Implemented locally for review. Hypothetical scenarios, average cost, position sizing and profit or loss calculators.
+- Responsive layouts for analytics and planning. No trade execution or price predictions.
 
-### Phase 7 — Testing and Deployment
+### Phase 7 — Settings and Personalization
 
 Day 7:
+
+- Expand the existing appearance-only Settings page into accessible sections.
+- Profile and account details.
+- Security, including password changes and session management.
+- Appearance, including themes and beginner or advanced display modes.
+- Language and region, including language selection and date and number formats. Confirm supported translations before release.
+- Notification preferences for price alerts and daily moves.
+- Dashboard preferences and saved defaults across devices.
+
+### Phase 8 — Testing and Deployment
+
+Day 8:
 
 - Security testing.
 - Financial calculation testing.
 - Integration testing.
+- Cross-browser, accessibility and mobile checks.
 - Bug fixes.
-- Performance improvements.
+- Performance and load testing.
+- Docker verification and public demo data licensing review.
 - Deployment.
 - Documentation.
 - Portfolio case study.
+- GitHub release tagged v1.0.0.
 
-The seven-day timeline is a target. Prioritize correctness and core functionality over completing optional features.
-
-
-
-
-
-Phase 1 includes authenticated Settings for appearance only. Other personalization remains planned for Phase 6.
+The eight-day timeline is a target. Prioritize correctness and core functionality over completing optional features.

@@ -34,6 +34,14 @@ export type Detail = {
   book: Book;
   source: string;
   entries: Entry[];
+  analytics: {
+    comparisons: Record<
+      string,
+      { day: string; portfolio: number; benchmark: number }[]
+    >;
+    sectors: Record<string, number>;
+    income: Record<string, number>;
+  };
   history: { day: string; value: number | null }[];
   summary: {
     gainPct: number | null;
@@ -101,10 +109,12 @@ export function useBooks() {
     gcTime: 0,
   });
 }
-export function usePortfolio(id: string) {
+export function usePortfolio(id: string, retainAnalytics = false) {
   const { key, send } = useTransport();
-  return useQuery({
+  return useQuery<Detail>({
     queryKey: [...key, id],
+    placeholderData: (previous, query) =>
+      retainAnalytics && query?.queryKey[1] === key[1] ? previous : undefined,
     queryFn: async ({ signal }): Promise<Detail> =>
       (await send("/" + encodeURIComponent(id), signal)).json(),
     retry: false,

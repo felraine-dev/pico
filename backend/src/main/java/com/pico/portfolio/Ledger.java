@@ -30,6 +30,8 @@ final class Ledger {
     private BigDecimal cash = ZERO, contributions = ZERO, realized = ZERO, dividends = ZERO;
     private final Map<String, Position> positions = new TreeMap<>();
 
+    Set<String> openSymbols() { return Set.copyOf(positions.keySet()); }
+
     static Ledger replay(List<Entry> ordered) {
         var ledger = new Ledger();
         for (var entry : ordered) ledger.apply(entry);
@@ -94,7 +96,7 @@ final class Ledger {
         return result.subList(Math.max(0,result.size()-16),result.size());
     }
 
-    private static BigDecimal weight(BigDecimal amount, BigDecimal total) {
+    static BigDecimal weight(BigDecimal amount, BigDecimal total) {
         return amount == null || total == null || total.signum() <= 0 ? null :
             amount.multiply(BigDecimal.valueOf(100)).divide(total, 2, HALF_EVEN);
     }

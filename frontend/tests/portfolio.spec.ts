@@ -75,6 +75,50 @@ test("record, review and correct manual portfolio transactions", async ({
     page.getByLabel("Portfolio value history").getByRole("button").last(),
   ).toBeVisible();
   await expect(page.locator("circle[pathLength]")).toHaveCount(2);
+  await expect(page.getByText(/Latest available closes/)).toBeVisible();
+  await page.getByText("View analytics").click();
+  await expect(page.getByText(/Latest available closes/)).toBeVisible();
+  await expect(page.getByText("Performance vs. SPY")).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const line = page.locator("polyline").last();
+  await line.evaluate((el) => {
+    const changes = new Set<string | null>();
+    const observer = new MutationObserver(() => {
+      changes.add(el.getAttribute("points"));
+      el.setAttribute("data-frames", String(changes.size));
+    });
+    observer.observe(el, { attributes: true, attributeFilter: ["points"] });
+    setTimeout(() => observer.disconnect(), 2000);
+  });
+  await page.getByLabel("Compare with").selectOption("QQQ");
+  await expect
+    .poll(async () => Number(await line.getAttribute("data-frames")))
+    .toBeGreaterThan(2);
+  await expect(page.getByText("Performance vs. QQQ")).toBeVisible();
+  const panel = page
+    .locator("section")
+    .filter({ hasText: "Performance vs. QQQ" })
+    .first();
+  const stroke = await panel
+    .locator("polyline")
+    .last()
+    .evaluate((el) => getComputedStyle(el).stroke);
+  await expect(panel.locator(".border-dashed")).toHaveCSS(
+    "border-top-color",
+    stroke,
+  );
+  await expect(
+    page.getByText("Your largest holding", { exact: false }),
+  ).toContainText("AAPL");
+  await expect(page.getByText("Technology", { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 800 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.getByText("View holdings").click();
   await expect(
     page.getByText("Market price").filter({ visible: true }),
   ).toHaveCount(1);
@@ -135,4 +179,39 @@ test("record, review and correct manual portfolio transactions", async ({
     .click();
   await page.getByText("Confirm removal").click();
   await expect(page.getByText("Available cash")).toContainText("$1,100.00");
+  // Isolate loading behavior from the API quota consumed by the ledger walkthrough.
+  await page.route("**/api/portfolios", (route) =>
+    route.fulfill({
+      json: [
+        { id: "second", name: "Second book" },
+        { id: "long", name: "Long term" },
+      ],
+    }),
+  );
+  await page.route("**/api/portfolios/*", async (route) => {
+    const second = route.request().url().endsWith("/second");
+    if (!second) await new Promise((resolve) => setTimeout(resolve, 900));
+    await route.fulfill({
+      json: {
+        book: {
+          id: second ? "second" : "long",
+          name: second ? "Second book" : "Long term",
+        },
+        source: "Example",
+        summary: { holdings: [], cashWeight: null, dividends: 0 },
+        history: [],
+        entries: second ? [] : [{ kind: "DEPOSIT" }],
+        analytics: { comparisons: {}, sectors: {}, income: {} },
+      },
+    });
+  });
+  await page.goto("/analytics");
+  await expect(page.getByText(/Record your first transaction/)).toBeVisible();
+
+  await page
+    .getByRole("combobox", { name: "Portfolio" })
+    .selectOption({ label: "Long term" });
+  await expect(page.getByText(/Showing Second book/)).toBeVisible();
+  await expect(page.getByText(/Record your first transaction/)).toBeVisible();
+  await expect(page.getByText("Dividend income")).toBeVisible();
 });
