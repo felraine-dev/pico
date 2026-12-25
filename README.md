@@ -27,12 +27,6 @@ Add Meta to your watchlist and set a price alert. When you come back, ask Pico A
 
 Choose Midnight, Sage or Editorial and set your preferred chart period. The main interface supports English, French, Spanish and Filipino. You can choose how dates and numbers appear independently of the interface language.
 
-## About the data
-
-Pico also supports delayed Alpaca prices and optional Finnhub fundamentals for a single configured owner. Public accounts never receive those private feeds. Alerts use the latest available daily price and may miss changes during the trading day.
-
-Pico is for learning and personal recordkeeping. It does not place orders, predict prices or provide investment advice.
-
 ## License
 
 Pico is open source under the [MIT License](LICENSE).
