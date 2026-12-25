@@ -1,13 +1,13 @@
 package com.pico;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -21,6 +21,41 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AccountsTest {
     @Autowired MockMvc api;
     @Autowired JwtEncoder encoder;
+    @org.springframework.beans.factory.annotation.Value("${pico.secure-cookie:true}")
+    boolean secure;
+
+    @Test void privateRoutesRequireAuthentication() throws Exception {
+        for (String path : List.of("markets/overview","markets/search","stocks/AAPL/quote",
+                "stocks/AAPL/profile","stocks/AAPL/metrics","stocks/AAPL/history",
+                "portfolios","portfolios/123","intelligence","users/me","users/sessions"))
+            api.perform(get("/api/"+path)).andExpect(status().isUnauthorized());
+        for (String path : List.of("planner","portfolios","portfolios/123/entries",
+                "portfolios/123/undo","portfolios/123/remove"))
+            api.perform(post("/api/"+path)).andExpect(status().isUnauthorized());
+        for (String path : List.of("users/options","users/preferences","users/password","users/profile",
+                "users/sessions","intelligence/watch","intelligence/read","portfolios/123/entries/1"))
+            api.perform(patch("/api/"+path)).andExpect(status().isUnauthorized());
+    }
+
+    @Test void sessionOnlyAcceptsConfiguredBrowserOrigin() throws Exception {
+        api.perform(options("/api/auth/session").header("Origin","https://other.example")
+            .header("Access-Control-Request-Method","POST")
+            .header("Access-Control-Request-Headers","X-Pico-Session"))
+            .andExpect(status().isForbidden()).andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
+    }
+
+    @Test void loginBudgetIsSeparateFromRegistration() throws Exception {
+        for (int i=0; i<6; i++) {
+            var response = api.perform(post("/api/auth/login").with(r -> {
+                r.setRemoteAddr("192.0.2.10"); return r;
+            }).contentType("application/json").content("{}"));
+            if (i<5) response.andExpect(status().isBadRequest());
+            else response.andExpect(status().isTooManyRequests()).andExpect(header().exists("Retry-After"));
+        }
+        api.perform(post("/api/auth/register").with(r -> {
+            r.setRemoteAddr("192.0.2.10"); return r;
+        }).contentType("application/json").content("{}")).andExpect(status().isBadRequest());
+    }
 
     @Test void lifecycle() throws Exception {
         String email = UUID.randomUUID()+"@example.com";
@@ -31,7 +66,12 @@ class AccountsTest {
         String register = "/api/auth/register", login = "/api/auth/login", me = "/api/users/me";
         api.perform(get(me)).andExpect(status().isUnauthorized());
         api.perform(post(register).contentType("application/json").content("{}")).andExpect(status().isBadRequest());
-        api.perform(post(register).contentType("application/json").content(body)).andExpect(status().isCreated());
+        var signup = api.perform(post(register).contentType("application/json").content(body))
+            .andExpect(status().isCreated()).andExpect(cookie().httpOnly("pico_session",true))
+            .andExpect(cookie().secure("pico_session",secure)).andExpect(cookie().maxAge("pico_session",900))
+            .andExpect(cookie().path("pico_session","/api/auth/session"))
+            .andExpect(header().string("Set-Cookie",org.hamcrest.Matchers.containsString("SameSite=Strict")))
+            .andReturn().getResponse().getCookie("pico_session");
         api.perform(post(register).contentType("application/json").content(body.replace(email,email.toUpperCase())))
             .andExpect(status().isConflict());
         api.perform(post(login).contentType("application/json").content(credentials.replace("letters","numbers")))
@@ -40,14 +80,17 @@ class AccountsTest {
             .andExpect(status().isOk()).andExpect(jsonPath("$.user.theme").value("sage"))
             .andReturn().getResponse().getContentAsString();
         String auth = "Bearer "+new ObjectMapper().readTree(result).get("token").asText();
+        api.perform(post(me).header("Authorization",auth)).andExpect(status().isForbidden());
         String restore = "/api/auth/session";
         var cookie = new jakarta.servlet.http.Cookie("pico_session",auth.substring(7));
         api.perform(post(restore).header("X-Pico-Session","1").cookie(cookie))
             .andExpect(status().isOk()).andExpect(jsonPath("$.user.email").value(email))
             .andExpect(jsonPath("$.expiresAt").value(new ObjectMapper().readTree(result).get("expiresAt").asText()));
         api.perform(post(restore).cookie(cookie)).andExpect(status().is4xxClientError());
-        api.perform(post(restore+"/logout").header("X-Pico-Session","1"))
+        api.perform(post(restore+"/logout").header("X-Pico-Session","1").cookie(signup))
             .andExpect(status().isNoContent()).andExpect(cookie().maxAge("pico_session",0));
+        api.perform(post(restore).header("X-Pico-Session","1").cookie(signup)).andExpect(status().isUnauthorized());
+        api.perform(get(me).header("Authorization","Bearer "+signup.getValue())).andExpect(status().isUnauthorized());
         api.perform(patch("/api/users/preferences").header("Authorization",auth)
             .contentType("application/json").content("{\"theme\":\"editorial\"}")).andExpect(status().isOk());
         api.perform(get(me).header("Authorization",auth)).andExpect(jsonPath("$.theme").value("editorial"))

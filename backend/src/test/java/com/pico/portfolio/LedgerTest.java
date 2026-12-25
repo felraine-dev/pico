@@ -16,8 +16,38 @@ class LedgerTest {
     }
     final Entry deposit=entry(DEPOSIT,"0","1000","0");
     final Entry buy=entry(BUY,"2","100","2");
+    @Test void fullWithdrawalLeavesNoPercentageDenominator() {
+        var result = Ledger.replay(List.of(deposit,entry(WITHDRAW,"0","1000","0"))).summarize(Map.of());
+        equalsMoney("0",result.value());
+        equalsMoney("0",result.gain());
+        assertNull(result.gainPct());
+        assertNull(result.cashWeight());
+    }
+
+    @Test void halfCentRoundingAndFullSaleReconcile() {
+        var result = Ledger.replay(List.of(deposit,entry(BUY,"0.5","10.01","0"),
+            entry(SELL,"0.5","10.03","0.01"))).summarize(Map.of());
+        equalsMoney("0.01",result.realized());
+        equalsMoney("1000.01",result.cash());
+        assertTrue(result.holdings().isEmpty());
+    }
+
     void equalsMoney(String expected,BigDecimal actual) {
         assertEquals(0,new BigDecimal(expected).compareTo(actual),expected+" vs "+actual);
+    }
+
+    @Test void fractionalSaleAndDividendsReconcileAfterWithdrawal() {
+        var rows = List.of(deposit,entry(BUY,"1.5","80","0.30"),
+            entry(SELL,"0.5","70","0.10"),entry(DIVIDEND,"0","2.50","0"),
+            entry(WITHDRAW,"0","100","0"));
+        var result = Ledger.replay(rows).summarize(Map.of("AAPL",new Close(day,new BigDecimal("95"),null)));
+        equalsMoney("817.10",result.cash());
+        equalsMoney("900",result.contributions());
+        equalsMoney("-5.20",result.realized());
+        equalsMoney("14.80",result.unrealized());
+        equalsMoney("912.10",result.value());
+        equalsMoney("12.10",result.gain());
+        equalsMoney("12.10",result.realized().add(result.unrealized()).add(result.dividends()));
     }
 
     @Test void analyticsUsesSharedDatesAfterTransfers() {

@@ -8,18 +8,33 @@ import {
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@/providers/ThemeProvider";
-import {
-  ProtectedShell,
-  PublicHeader,
-  LoadingState,
-} from "@/components/layout/Layout";
-import { Auth } from "@/features/auth/Auth";
+import { PublicHeader, LoadingState } from "@/components/layout/Layout";
 import { Landing } from "@/features/landing/Landing";
-import { SettingsPage } from "@/features/settings/SettingsPage";
 import { lazy, Suspense } from "react";
-import { Explore } from "@/features/markets/Explore";
-import { Portfolios, PortfolioPage } from "@/features/portfolio/Portfolio";
-import { Intelligence } from "@/features/intelligence/Intelligence";
+const ProtectedShell = lazy(() => import("@/components/layout/ProtectedShell"));
+const Auth = lazy(() =>
+  import("@/features/auth/Auth").then((m) => ({ default: m.Auth })),
+);
+const SettingsPage = lazy(() =>
+  import("@/features/settings/SettingsPage").then((m) => ({
+    default: m.SettingsPage,
+  })),
+);
+const Explore = lazy(() =>
+  import("@/features/markets/Explore").then((m) => ({ default: m.Explore })),
+);
+const portfolio = () => import("@/features/portfolio/Portfolio");
+const Portfolios = lazy(() =>
+  portfolio().then((m) => ({ default: m.Portfolios })),
+);
+const PortfolioPage = lazy(() =>
+  portfolio().then((m) => ({ default: m.PortfolioPage })),
+);
+const Intelligence = lazy(() =>
+  import("@/features/intelligence/Intelligence").then((m) => ({
+    default: m.Intelligence,
+  })),
+);
 const Details = lazy(() =>
   import("@/features/markets/Details").then((m) => ({ default: m.Details })),
 );
@@ -34,7 +49,9 @@ createRoot(document.getElementById("root")!).render(
             element={
               <>
                 <PublicHeader />
-                <Outlet />
+                <Suspense fallback={<LoadingState />}>
+                  <Outlet />
+                </Suspense>
               </>
             }
           >
@@ -42,15 +59,14 @@ createRoot(document.getElementById("root")!).render(
             <Route path="login" element={<Auth />} />
             <Route path="register" element={<Auth signup />} />
           </Route>
-          <Route element={<ProtectedShell />}>
-            <Route
-              path="planner"
-              element={
-                <Suspense fallback={<LoadingState />}>
-                  <Planner />
-                </Suspense>
-              }
-            />
+          <Route
+            element={
+              <Suspense fallback={<LoadingState />}>
+                <ProtectedShell />
+              </Suspense>
+            }
+          >
+            <Route path="planner" element={<Planner />} />
             <Route path="dashboard" element={<Explore dashboard />} />
             <Route
               path="analytics"
@@ -72,14 +88,7 @@ createRoot(document.getElementById("root")!).render(
                 />
               ),
             )}
-            <Route
-              path="markets/:symbol"
-              element={
-                <Suspense fallback={<LoadingState />}>
-                  <Details />
-                </Suspense>
-              }
-            />
+            <Route path="markets/:symbol" element={<Details />} />
             <Route path="settings" element={<SettingsPage />} />
           </Route>
           <Route path="*" element={<Navigate replace to="/" />} />

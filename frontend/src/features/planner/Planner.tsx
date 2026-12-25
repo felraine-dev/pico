@@ -1,3 +1,4 @@
+import { apiBase } from "@/services/apiBase";
 import { useText } from "@/services/translate";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -101,27 +102,23 @@ export default function Planner() {
   const calc = useMutation({
     retry: false,
     mutationFn: async (): Promise<Estimate> => {
-      const response = await fetch(
-        (import.meta.env.VITE_API_URL || "http://localhost:8080/api") +
-          "/planner",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + session?.token,
-          },
-          signal: AbortSignal.timeout(15000),
-          body: JSON.stringify({
-            ...values,
-            shares: budget ? null : values.shares,
-            budget: budget ? values.budget : null,
-            exit: values.exit || null,
-            sellFee: values.exit ? values.sellFee : "0",
-            held: existing ? values.held : "0",
-            basis: existing ? values.basis : "0",
-          }),
+      const response = await fetch(apiBase + "/planner", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + session?.token,
         },
-      );
+        signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({
+          ...values,
+          shares: budget ? null : values.shares,
+          budget: budget ? values.budget : null,
+          exit: values.exit || null,
+          sellFee: values.exit ? values.sellFee : "0",
+          held: existing ? values.held : "0",
+          basis: existing ? values.basis : "0",
+        }),
+      });
       if (response.status === 401) logout(true);
       if (!response.ok)
         throw Error(

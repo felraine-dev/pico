@@ -42,3 +42,11 @@ Authenticated POST /api/planner accepts exactly one of shares or budget, plus en
 ## Settings
 
 PATCH /api/users/profile accepts fullName. PATCH /api/users/options accepts language (en, fr, es or fil), locale, chartRange, rising, advanced, alerts and moves. Both return the updated profile. PATCH /api/users/password takes currentPassword and newPassword and signs out all sessions on success. GET /api/users/sessions lists the active sessions of the current user. PATCH the same route with an id to revoke one session or a null id to revoke all.
+
+## Access and request limits
+
+The browser routes `/dashboard` and `/markets` redirect guests to login. The server independently checks each private request. Account routes allow only the documented GET and PATCH operations. Other operations are denied by default.
+
+Login allows five requests per minute per client IP and registration allows three per 15 minutes. Password changes allow five requests per account per minute. These limits use a local guard plus a PostgreSQL sliding window shared across instances and restarts. Other requests share a 120 per minute IP limit. Authenticated requests also have per-account limits, including ten stock history requests per minute across symbols. A 429 response includes `Retry-After` in seconds.
+
+General traffic and market data counters are local to each instance. Verify client addresses and configure shared edge limits before scaling out.
