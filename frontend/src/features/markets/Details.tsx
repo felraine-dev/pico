@@ -43,7 +43,7 @@ function HistoryView({ symbol }: { symbol: string }) {
     <section className="my-9">
       <div
         role="group"
-        aria-label="Chart period"
+        aria-label={tr("Chart period")}
         className="flex flex-wrap gap-1 border-b"
       >
         {["1D", "1W", "1M", "3M", "6M", "1Y", "5Y", "Lifetime"].map((r) => (

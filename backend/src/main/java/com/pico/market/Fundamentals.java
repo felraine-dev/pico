@@ -1,6 +1,6 @@
 package com.pico.market;
 
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.databind.*;
 import com.github.benmanes.caffeine.cache.*;
 import com.pico.security.WindowLimit;
 import java.io.IOException;
@@ -44,7 +44,7 @@ class Fundamentals {
             var response = client.send(request,HttpResponse.BodyHandlers.ofByteArray());
             if(response.statusCode()!=200) return Optional.empty();
             return parse(mapper.readTree(response.body()).path("metric"));
-        } catch(IOException e) {
+        } catch(IOException | tools.jackson.core.JacksonException e) {
             return Optional.empty();
         } catch(InterruptedException e) {
             Thread.currentThread().interrupt();

@@ -1,3 +1,4 @@
+import { apiBase } from "@/services/apiBase";
 export type Theme = "midnight" | "sage" | "editorial";
 export type Options = {
   language: string;
@@ -16,18 +17,15 @@ export async function request<T>(
   token?: string,
   method?: "GET",
 ): Promise<T> {
-  const res = await fetch(
-    (import.meta.env.VITE_API_URL || "http://localhost:8080/api") + path,
-    {
-      credentials: token ? "omit" : "include",
-      method: method ?? (token ? "PATCH" : "POST"),
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: "Bearer " + token } : {}),
-      },
-      body: method === "GET" ? undefined : JSON.stringify(body),
+  const res = await fetch(apiBase + path, {
+    credentials: token ? "omit" : "include",
+    method: method ?? (token ? "PATCH" : "POST"),
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: "Bearer " + token } : {}),
     },
-  );
+    body: method === "GET" ? undefined : JSON.stringify(body),
+  });
   if (!res.ok)
     throw new Error(
       res.status === 429
@@ -51,9 +49,7 @@ export async function request<T>(
 
 export async function sessionRequest(logout = false): Promise<Session | null> {
   const res = await fetch(
-    (import.meta.env.VITE_API_URL || "http://localhost:8080/api") +
-      "/auth/session" +
-      (logout ? "/logout" : ""),
+    apiBase + "/auth/session" + (logout ? "/logout" : ""),
     {
       method: "POST",
       credentials: "include",

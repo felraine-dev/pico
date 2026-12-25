@@ -1,3 +1,4 @@
+import { apiBase } from "@/services/apiBase";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useTheme } from "@/providers/ThemeProvider";
 
@@ -59,8 +60,7 @@ export type Detail = {
   };
 };
 
-const base =
-  (import.meta.env.VITE_API_URL || "http://localhost:8080/api") + "/portfolios";
+const base = apiBase + "/portfolios";
 
 function useTransport() {
   const { session, logout } = useTheme();
