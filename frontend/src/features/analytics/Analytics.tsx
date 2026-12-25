@@ -284,7 +284,7 @@ export function Analytics({
                 />
                 {options.length > 0 && (
                   <select
-                    aria-label="Compare with"
+                    aria-label={tr("Compare with")}
                     value={symbol}
                     onChange={(e) => choose(e.target.value)}
                     className="min-w-0 max-w-full rounded-lg border bg-background p-2 text-sm"

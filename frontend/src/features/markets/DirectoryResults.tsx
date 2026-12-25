@@ -32,8 +32,8 @@ export function DirectoryResults({ term }: { term: string }) {
     <section ref={section} className="my-5">
       <div
         role="group"
-        aria-label="Listing type"
-        className="flex border-b mb-4"
+        aria-label={tr("Listing type")}
+        className="flex flex-wrap border-b mb-4"
       >
         {["", "Stock", "ETF"].map((t) => (
           <button
@@ -45,7 +45,7 @@ export function DirectoryResults({ term }: { term: string }) {
               go(1);
             }}
           >
-            {t ? t + "s" : "All listings"}
+            {tr(t ? t + "s" : "All listings")}
           </button>
         ))}
       </div>
@@ -91,18 +91,22 @@ function Results({
     <>
       <div className="flex flex-wrap justify-between gap-2 text-sm muted">
         <span role="status">
-          {total.toLocaleString()} {total === 1 ? "listing" : "listings"}
+          {total.toLocaleString(
+            document.documentElement.dataset.locale || "en-US",
+          )}{" "}
+          {tr(total === 1 ? "listing" : "listings")}
         </span>
         <span>
           {asOf
-            ? "Nasdaq directory · " +
+            ? tr("Nasdaq directory") +
+              " · " +
               new Date(asOf).toLocaleDateString(
                 document.documentElement.dataset.locale || "en-US",
                 {
                   timeZone: "America/New_York",
                 },
               )
-            : "Offline collection"}
+            : tr("Offline collection")}
         </span>
       </div>
       <p className="text-sm muted my-3">
@@ -140,7 +144,7 @@ function Results({
         </p>
       )}
       {pages > 1 && (
-        <div className="flex items-center justify-between gap-1 text-sm mt-4">
+        <div className="flex flex-wrap items-center justify-between gap-1 text-sm mt-4">
           <Button
             variant="outline"
             className="px-2"

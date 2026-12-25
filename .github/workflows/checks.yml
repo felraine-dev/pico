@@ -3,6 +3,30 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  containers:
+    runs-on: ubuntu-latest
+    env:
+      DB_USER: pico
+      DB_PASSWORD: ${{ github.run_id }}-ci
+      PICO_DB_PORT: "55432"
+      FRONTEND_ORIGIN: https://pico.example
+      DB_URL: jdbc:postgresql://127.0.0.1:55432/pico
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --wait db
+      - run: docker build -t pico-api backend
+      - name: Check production startup and protected route
+        run: |
+          export JWT_SECRET=$(openssl rand -base64 32)
+          docker run -d --name pico-smoke --network host -e SERVER_ADDRESS=127.0.0.1 -e JWT_SECRET -e DB_USER -e DB_PASSWORD -e DB_URL -e FRONTEND_ORIGIN pico-api
+          for attempt in {1..60}; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/portfolios || true)
+            if [ "$status" = 401 ]; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - if: always()
+        run: docker compose down
   verify:
     runs-on: ubuntu-latest
     services:
@@ -28,5 +52,5 @@ jobs:
           DB_URL: jdbc:postgresql://localhost:5432/postgres
           DB_USER: postgres
           DB_PASSWORD: ${{ github.run_id }}-ci
-          FRONTEND_ORIGIN: http://localhost:5173
+          FRONTEND_ORIGIN: https://pico.example
           PICO_TEST_DB: 'true'

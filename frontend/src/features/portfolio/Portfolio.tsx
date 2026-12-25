@@ -86,7 +86,7 @@ function Create({ empty }: { empty: boolean }) {
                 maxLength={60}
                 required
                 pattern={String.raw`.*\S.*`}
-                placeholder="e.g. Long-term savings"
+                placeholder={tr("e.g. Long-term savings")}
               />
             </label>
             {save.error && <p role="alert">{save.error.message}</p>}

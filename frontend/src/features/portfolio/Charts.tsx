@@ -60,7 +60,7 @@ export function ValueHistory({ points }: { points: Detail["history"] }) {
   const y = (v: number) =>
     high === low ? 50 : 90 - (80 * (v - low)) / (high - low);
   return (
-    <section className="mt-8" aria-label="Portfolio value history">
+    <section className="mt-8" aria-label={tr("Portfolio value history")}>
       <div className="flex justify-between items-baseline gap-2 flex-wrap">
         <h2 className="market-heading">{tr("Value history")}</h2>
         {active && (

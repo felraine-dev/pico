@@ -1,6 +1,6 @@
 package com.pico.market;
 
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.databind.*;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.*;
@@ -49,8 +49,7 @@ class AlpacaFeed implements MarketFeed {
         if(root.hasNonNull("next_page_token") || !root.path("bars").isObject())
             throw new IOException("Incomplete history");
         var result = new HashMap<String,List<Bar>>();
-        for(var keys=root.path("bars").fieldNames();keys.hasNext();) {
-            String ticker=keys.next();
+        for(String ticker : root.path("bars").propertyNames()) {
             var bars = new ArrayList<Bar>();
             for(var row : root.path("bars").path(ticker)) {
                 for(String field : List.of("o","h","l","c","v"))
