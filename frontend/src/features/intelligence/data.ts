@@ -119,7 +119,7 @@ export function answer(
     /\bhow (do|does|can|to).*alert|what (is a|are) price alerts?\b/.test(text)
   )
     return tr(
-      "Pico checks the latest available daily bar every minute while the server runs. A price alert fires once when the condition is met, even if it’s already met at the first check. Delays and caching apply.",
+      "Pico checks the latest available daily bar while you use Pico. A price alert fires once when the condition is met, even if it’s already met at the first check. Delays and caching apply.",
     );
   if (/advice|predict|buy|sell|forecast|tomorrow/.test(text))
     return tr(

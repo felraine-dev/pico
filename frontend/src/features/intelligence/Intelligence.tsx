@@ -333,7 +333,7 @@ function List({ state, stocks }: { state: State; stocks: Quote[] }) {
       </div>
       <p className="text-sm muted mt-5">
         {tr(
-          "Pico checks the latest available daily bars every minute while the server runs. Prices may be cached for three minutes. Daily moves of 3% or more appear in",
+          "Pico checks the latest available daily bars while you use Pico. Prices may be cached for three minutes. Daily moves of 3% or more appear in",
         )}{" "}
         <Link to="/notifications" className="underline">
           {tr("Notifications")}

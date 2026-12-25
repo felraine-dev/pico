@@ -19,7 +19,9 @@ class IntelligenceController {
     private final JdbcTemplate db;
     private final WatchFeed feed;
 
-    IntelligenceController(JdbcTemplate db, WatchFeed feed) {
+    private final Monitor monitor;
+    IntelligenceController(JdbcTemplate db, WatchFeed feed, Monitor monitor) {
+        this.monitor = monitor;
         this.db = db;
         this.feed = feed;
     }
@@ -37,6 +39,7 @@ class IntelligenceController {
     State state(Principal principal) {
         var user = UUID.fromString(principal.getName());
         feed.validate(user, null);
+        monitor.onInbox(user);
         var watches = db.query("""
             SELECT symbol,direction,target FROM watches
             WHERE user_id=? AND personal=? ORDER BY created_at DESC

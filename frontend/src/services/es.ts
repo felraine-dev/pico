@@ -47,8 +47,8 @@ export default {
     "Puedo explicar cambios registrados y alertas. No puedo predecir precios ni recomendar operaciones.",
   "Try a watched ticker, “What moved most?” or “Show my alerts”.":
     "Prueba con un símbolo de tu lista o elige una pregunta sugerida.",
-  "Pico checks the latest available daily bar every minute while the server runs. A price alert fires once when the condition is met, even if it’s already met at the first check. Delays and caching apply.":
-    "Pico revisa el último precio diario disponible cada minuto mientras el servidor está activo. La alerta se activa una sola vez, incluso si se cumple en la primera revisión. Puede haber retrasos y datos en caché.",
+  "Pico checks the latest available daily bar while you use Pico. A price alert fires once when the condition is met, even if it’s already met at the first check. Delays and caching apply.":
+    "Pico revisa el último precio diario disponible mientras usas Pico. La alerta se activa una sola vez, incluso si se cumple en la primera revisión. Puede haber retrasos y datos en caché.",
   "{price} ({change}) on {date}, compared with {previous} at the previous close.":
     "{price} ({change}) el {date}, frente a {previous} al cierre anterior.",
   Open: "Apertura",
@@ -271,8 +271,8 @@ export default {
     "Busca arriba o añade un símbolo desde su ficha. Pico puede avisarte de variaciones diarias del 3 % o más.",
   "Browse featured prices": "Ver precios destacados",
   "Price unavailable": "Precio no disponible",
-  "Pico checks the latest available daily bars every minute while the server runs. Prices may be cached for three minutes. Daily moves of 3% or more appear in":
-    "Pico consulta los últimos datos diarios cada minuto mientras el servidor está activo. Los precios se guardan hasta tres minutos. Las variaciones del 3 % o más aparecen en",
+  "Pico checks the latest available daily bars while you use Pico. Prices may be cached for three minutes. Daily moves of 3% or more appear in":
+    "Pico consulta los últimos datos diarios mientras usas Pico. Los precios se guardan hasta tres minutos. Las variaciones del 3 % o más aparecen en",
   "Ask about a watched ticker, daily changes or price alerts. Replies use simple rules and stay on this page.":
     "Pregunta en inglés por un símbolo, las variaciones o las alertas. Las respuestas siguen reglas simples y se quedan en esta página.",
   "Watchlist insights": "Análisis de tu lista",

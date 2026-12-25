@@ -23,7 +23,7 @@ const features = [
   [
     "Track",
     "Can I follow a stock without buying it?",
-    "Yes. A watchlist lets you follow a company while you’re learning about it. We’re building alerts so you can choose when to take another look.",
+    "Yes. Add a company to your watchlist and set a price alert. Pico checks the latest available daily close and notifies you in the app when it meets your target.",
   ],
 ];
 const periods = [
@@ -214,8 +214,8 @@ export function Landing() {
               <em>asking.</em>
             </h2>
             <p className="muted mt-5 max-w-xs">
-              A look at the lessons, company profiles and alerts we’re building
-              for Pico.
+              Start with the basics, from what a share represents to how to
+              read a price chart.
             </p>
           </div>
           <div>
@@ -233,10 +233,9 @@ export function Landing() {
         </section>
         <section className="flex flex-wrap items-center justify-between gap-6 py-16 border-t">
           <div>
-            <h2>Join Pico early.</h2>
+            <h2>Start your watchlist.</h2>
             <p className="muted mt-3">
-              Set up your account and choose your theme while we build the
-              investing tools.
+              Create an account to follow companies and set price alerts.
             </p>
           </div>
           <Join />
