@@ -14,3 +14,5 @@ PortfolioController scopes reads and mutations to JWT subjects. Ledger replays r
 Market and portfolio views share the Info component. Explanations are bundled with the UI and require no API calls.
 
 The signed-in shell keeps a memoized AppHeader outside the routed content. The notification subscription and account menu stay mounted across page changes.
+
+The landing page loads first. React loads authentication, the protected shell and individual features on demand. HeaderFrame shares the logo and scroll behavior across public and authenticated pages without importing account data or translations into the landing bundle.

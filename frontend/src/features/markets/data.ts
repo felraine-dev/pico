@@ -1,3 +1,4 @@
+import { apiBase } from "@/services/apiBase";
 import { useQuery } from "@tanstack/react-query";
 import { useTheme } from "@/providers/ThemeProvider";
 
@@ -109,10 +110,10 @@ export function useMarket<T>(
     refetchOnWindowFocus:
       path === "/intelligence" && refresh ? "always" : false,
     queryFn: async ({ signal }) => {
-      const response = await fetch(
-        (import.meta.env.VITE_API_URL || "http://localhost:8080/api") + path,
-        { signal, headers: { Authorization: "Bearer " + session?.token } },
-      );
+      const response = await fetch(apiBase + path, {
+        signal,
+        headers: { Authorization: "Bearer " + session?.token },
+      });
       if (response.status === 401) logout(true);
       if (!response.ok)
         throw Error(

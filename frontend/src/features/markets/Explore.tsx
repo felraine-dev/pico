@@ -208,7 +208,7 @@ function Featured({ stocks }: { stocks: Quote[] }) {
     <>
       <div className="grid lg:flex gap-3 my-7">
         <select
-          aria-label="Sector"
+          aria-label={tr("Sector")}
           className="market-select"
           value={sector}
           onChange={(e) => update("sector", e.target.value)}
@@ -219,7 +219,7 @@ function Featured({ stocks }: { stocks: Quote[] }) {
           ))}
         </select>
         <select
-          aria-label="Sort by"
+          aria-label={tr("Sort by")}
           className="market-select"
           value={sort}
           onChange={(e) => update("sort", e.target.value)}
@@ -233,7 +233,7 @@ function Featured({ stocks }: { stocks: Quote[] }) {
       </div>
       <div className="flex justify-between gap-3 items-center border-b pb-3">
         <span role="status" className="muted text-sm">
-          {visible.length} {visible.length === 1 ? "result" : "results"}
+          {visible.length} {tr(visible.length === 1 ? "result" : "results")}
         </span>
         <Info
           label="Daily change"
@@ -271,7 +271,7 @@ export function Explore({ dashboard = false }: { dashboard?: boolean }) {
         value={term}
         onChange={(v) => set(v ? { q: v } : {}, { replace: true })}
       />
-      <div className="mt-5 flex gap-5">
+      <div className="mt-5 flex flex-wrap gap-5">
         <Link
           className={!featured ? "font-semibold text-primary" : "muted"}
           to="/markets"

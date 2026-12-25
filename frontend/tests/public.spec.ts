@@ -10,7 +10,19 @@ test.beforeEach(async ({ page }) => {
   );
 });
 test("guest navigation and protected routes", async ({ page }) => {
+  const privateCalls: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/api/") && !path.startsWith("/api/auth/"))
+      privateCalls.push(path);
+  });
   for (const path of [
+    "/dashboard",
+    "/portfolios",
+    "/portfolios/123",
+    "/analytics",
+    "/transactions",
+    "/planner",
     "/markets",
     "/markets/AAPL",
     "/assistant",
@@ -22,6 +34,7 @@ test("guest navigation and protected routes", async ({ page }) => {
   }
   await page.goto("/settings");
   await expect(page).toHaveURL(/login$/);
+  expect(privateCalls).toEqual([]);
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/login$/);
   for (const width of [320, 390, 1024, 1440]) {

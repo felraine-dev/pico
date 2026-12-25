@@ -133,7 +133,7 @@ export function SymbolSearch({
           )}
           <ul
             role="listbox"
-            aria-label="Matching investments"
+            aria-label={tr("Matching investments")}
             id={id + "-list"}
           >
             {choices.map((item, index) => (

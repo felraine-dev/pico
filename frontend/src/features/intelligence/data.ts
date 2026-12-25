@@ -1,3 +1,4 @@
+import { apiBase } from "@/services/apiBase";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/providers/ThemeProvider";
 import {
@@ -38,9 +39,7 @@ export function useEdit() {
   return useMutation({
     mutationFn: async (edit: Edit) => {
       const res = await fetch(
-        (import.meta.env.VITE_API_URL || "http://localhost:8080/api") +
-          "/intelligence/" +
-          ("id" in edit ? "read" : "watch"),
+        apiBase + "/intelligence/" + ("id" in edit ? "read" : "watch"),
         {
           method: "PATCH",
           headers: {
@@ -68,35 +67,36 @@ export function useEdit() {
   });
 }
 
-export function alertText(w: Watch) {
+export function alertText(w: Watch, tr: (text: string) => string) {
   return w.target
-    ? (w.direction === "ABOVE" ? "At or above " : "At or below ") +
+    ? tr(w.direction === "ABOVE" ? "At or above" : "At or below") +
+        " " +
         money(w.target)
-    : "No price alert";
+    : tr("No price alert");
 }
-export function noticeText(n: Notice) {
-  if (n.kind === "GAIN") return "Gained at least 3% from the previous close";
-  if (n.kind === "LOSS") return "Lost at least 3% from the previous close";
+export function noticeText(n: Notice, tr: (text: string) => string) {
+  if (n.kind === "GAIN")
+    return tr("Gained at least 3% from the previous close");
+  if (n.kind === "LOSS") return tr("Lost at least 3% from the previous close");
   return (
-    (n.kind === "ABOVE" ? "Reached or exceeded " : "Reached or fell below ") +
+    tr(n.kind === "ABOVE" ? "Reached or exceeded" : "Reached or fell below") +
+    " " +
     money(n.target!)
   );
 }
 
-export function insight(q: Quote) {
-  if (!q.latest || !q.previous)
-    return q.company.symbol + " · Price unavailable";
+export function insight(q: Quote, tr: (text: string) => string) {
+  const prefix = q.company.symbol + " · ";
+  if (!q.latest || !q.previous) return prefix + tr("Price unavailable");
   return (
-    q.company.symbol +
-    " · " +
-    money(q.latest.close) +
-    " (" +
-    percent(movement(q)) +
-    ") on " +
-    date(q.latest.time) +
-    ", compared with " +
-    money(q.previous) +
-    " at the previous close."
+    prefix +
+    tr(
+      "{price} ({change}) on {date}, compared with {previous} at the previous close.",
+    )
+      .replace("{price}", money(q.latest.close))
+      .replace("{change}", percent(movement(q)))
+      .replace("{date}", date(q.latest.time))
+      .replace("{previous}", money(q.previous))
   );
 }
 
@@ -105,21 +105,33 @@ export const suggestions = [
   "Show my alerts",
   "How do alerts work?",
 ];
-export function answer(question: string, watches: Watch[], quotes: Quote[]) {
-  const text = question.toLowerCase();
+export function answer(
+  question: string,
+  watches: Watch[],
+  quotes: Quote[],
+  tr: (text: string) => string,
+) {
+  const prompt = suggestions.find(
+    (q) => tr(q).toLowerCase() === question.toLowerCase(),
+  );
+  const text = (prompt ?? question).toLowerCase();
   if (
     /\bhow (do|does|can|to).*alert|what (is a|are) price alerts?\b/.test(text)
   )
-    return "Pico checks the latest available daily bar every minute while the server runs. A price alert fires once when the condition is met, even if it’s already met at the first check. Delays and caching apply.";
+    return tr(
+      "Pico checks the latest available daily bar every minute while the server runs. A price alert fires once when the condition is met, even if it’s already met at the first check. Delays and caching apply.",
+    );
   if (/advice|predict|buy|sell|forecast|tomorrow/.test(text))
-    return "I can explain recorded changes and alert settings. I can’t predict prices or recommend trades.";
+    return tr(
+      "I can explain recorded changes and alert settings. I can’t predict prices or recommend trades.",
+    );
   if (!watches.length)
-    return "Add a stock or ETF to your watchlist to get started.";
+    return tr("Add a stock or ETF to your watchlist to get started.");
   if (/alert|target/.test(text)) {
     const active = watches.filter((w) => w.target);
     return (
-      active.map((w) => w.symbol + " · " + alertText(w)).join("\n") ||
-      "You have no active price alerts."
+      active.map((w) => w.symbol + " · " + alertText(w, tr)).join("\n") ||
+      tr("You have no active price alerts.")
     );
   }
   const tokens = text
@@ -127,7 +139,7 @@ export function answer(question: string, watches: Watch[], quotes: Quote[]) {
     .split(/[^A-Z0-9.-]+/)
     .map((t) => t.replace(/\.$/, ""));
   const match = quotes.find((q) => tokens.includes(q.company.symbol));
-  if (match) return insight(match);
+  if (match) return insight(match, tr);
   if (
     /\b(mov\w*|chang\w*|watchlist|gain\w*|loss\w*|fell|rose|down|up)\b/.test(
       text,
@@ -143,9 +155,11 @@ export function answer(question: string, watches: Watch[], quotes: Quote[]) {
       )
       .sort((a, b) => Math.abs(movement(b)) - Math.abs(movement(a)));
     return (
-      ranked.slice(0, 3).map(insight).join("\n") ||
-      "No comparable prices match that request."
+      ranked
+        .slice(0, 3)
+        .map((q) => insight(q, tr))
+        .join("\n") || tr("No comparable prices match that request.")
     );
   }
-  return "Try a watched ticker, “What moved most?” or “Show my alerts”.";
+  return tr("Try a watched ticker, “What moved most?” or “Show my alerts”.");
 }

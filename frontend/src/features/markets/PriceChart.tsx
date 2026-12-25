@@ -1,3 +1,4 @@
+import { useText } from "@/services/translate";
 import { useLayoutEffect, useRef, useState } from "react";
 import { PicoLoader } from "@/components/common/PicoLoader";
 import {
@@ -34,6 +35,7 @@ export function PriceChart({
   const previous = useRef<{ points: History["points"]; line: Vertex[] } | null>(
     null,
   );
+  const tr = useText();
   const { theme } = useTheme();
   const [focus, setFocus] = useState<number | null>(null);
   const point = points[focus ?? points.length - 1] ?? points[points.length - 1];
@@ -225,7 +227,7 @@ export function PriceChart({
       <div
         ref={ref}
         className="price-chart relative overflow-hidden"
-        aria-label="Closing prices"
+        aria-label={tr("Closing prices")}
       />
       <div className="flex justify-between text-xs muted mt-3">
         <span>

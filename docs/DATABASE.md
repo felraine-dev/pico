@@ -16,3 +16,5 @@ V6 extends user_preferences with regional display, chart, dashboard, guidance an
 V7 adds user_preferences.language. Existing fr-FR accounts start in French. Regional format changes are independent thereafter.
 
 V8 allows es and fil interface language codes and preserves existing language and regional preferences.
+
+V9 adds auth_limits for login, registration and password changes. Each row holds a digest of the client IP or user ID and operation, plus at most five recent request timestamps. Treat these identifiers as sensitive. A scheduled job deletes buckets idle for over 15 minutes every 15 minutes. Use a fresh test database per integration run because restarting the server preserves these limits.

@@ -2,6 +2,59 @@ import spanish from "./es";
 import filipino from "./fil";
 import { useTheme } from "@/providers/ThemeProvider";
 const french = {
+  Menu: "Menu",
+  "Alert condition": "Condition de l’alerte",
+  "Target in USD": "Seuil en USD",
+  Page: "Page",
+  "Watchlist pages": "Pages de la liste de suivi",
+  "Insight pages": "Pages d’analyse",
+  "Notification pages": "Pages de notifications",
+  "Send question": "Envoyer la question",
+  "Pico conversation": "Conversation avec Pico",
+  "Compare with": "Comparer avec",
+  "Chart period": "Période du graphique",
+  "Closing prices": "Cours de clôture",
+  "Listing type": "Type de titre",
+  Sector: "Secteur",
+  "Sort by": "Trier par",
+  "Matching investments": "Placements correspondants",
+  "Portfolio value history": "Historique de la valeur du portefeuille",
+  "e.g. Long-term savings": "Ex. Épargne à long terme",
+  "Latest 50": "50 dernières",
+  notifications: "notifications",
+  "Gained at least 3% from the previous close":
+    "Hausse d’au moins 3 % depuis la clôture précédente",
+  "Lost at least 3% from the previous close":
+    "Baisse d’au moins 3 % depuis la clôture précédente",
+  "Reached or exceeded": "A atteint ou dépassé",
+  "Reached or fell below": "A atteint ou franchi à la baisse",
+  "No price alert": "Aucune alerte de prix",
+  "All listings": "Tous les titres",
+  Stocks: "Actions",
+  ETFs: "ETF",
+  "Nasdaq directory": "Répertoire du Nasdaq",
+  "Offline collection": "Sélection hors ligne",
+  listing: "titre",
+  listings: "titres",
+  result: "résultat",
+  results: "résultats",
+  "What moved most?": "Quels titres ont le plus varié ?",
+  "Show my alerts": "Afficher mes alertes",
+  "How do alerts work?": "Comment fonctionnent les alertes ?",
+  "Add a stock or ETF to your watchlist to get started.":
+    "Ajoutez une action ou un ETF à votre liste de suivi pour commencer.",
+  "You have no active price alerts.":
+    "Vous n’avez aucune alerte de prix active.",
+  "No comparable prices match that request.":
+    "Aucun prix comparable pour cette demande.",
+  "I can explain recorded changes and alert settings. I can’t predict prices or recommend trades.":
+    "Je peux expliquer les variations passées et les alertes. Je ne peux pas prédire les prix ni conseiller de transactions.",
+  "Try a watched ticker, “What moved most?” or “Show my alerts”.":
+    "Essayez un symbole suivi ou choisissez une question suggérée.",
+  "Pico checks the latest available daily bar every minute while the server runs. A price alert fires once when the condition is met, even if it’s already met at the first check. Delays and caching apply.":
+    "Pico vérifie le dernier cours journalier disponible chaque minute tant que le serveur fonctionne. L’alerte se déclenche une seule fois, même si le seuil est déjà atteint à la première vérification. Les données peuvent être différées ou mises en cache.",
+  "{price} ({change}) on {date}, compared with {previous} at the previous close.":
+    "{price} ({change}) le {date}, contre {previous} à la clôture précédente.",
   Open: "Ouverture",
   "Previous close": "Clôture précédente",
   "Day range": "Fourchette du jour",

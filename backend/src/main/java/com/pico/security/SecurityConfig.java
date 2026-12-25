@@ -19,6 +19,27 @@ import org.springframework.web.cors.*;
 @Configuration
 class SecurityConfig {
     @Bean
+    @Profile("!dev | prod")
+    ProductionPolicy productionPolicy(@Value("${FRONTEND_ORIGIN}") String origin,
+            @Value("${pico.secure-cookie:true}") boolean secure,
+            @Value("${springdoc.api-docs.enabled}") boolean docs,
+            @Value("${springdoc.swagger-ui.enabled}") boolean swagger) {
+        return new ProductionPolicy(origin, secure, docs, swagger);
+    }
+
+    record ProductionPolicy(String origin, boolean secure, boolean docs, boolean swagger) {
+        ProductionPolicy {
+            var uri = java.net.URI.create(origin);
+            if (!"https".equals(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null
+                    || !uri.getRawPath().isEmpty() || uri.getQuery() != null || uri.getFragment() != null
+                    || uri.getPort() == 0 || uri.getPort() > 65535)
+                throw new IllegalStateException("Use an HTTPS frontend origin without a path in production.");
+            if (!secure || docs || swagger)
+                throw new IllegalStateException("Production requires secure cookies and disabled API documentation.");
+        }
+    }
+
+    @Bean
     BCryptPasswordEncoder passwords() { return new BCryptPasswordEncoder(12); }
 
     @Bean
@@ -52,7 +73,7 @@ class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain api(HttpSecurity http, @Value("${FRONTEND_ORIGIN}") String origin,
+    SecurityFilterChain api(HttpSecurity http, AuthLimits shared, @Value("${FRONTEND_ORIGIN}") String origin,
                             @Value("${springdoc.api-docs.enabled}") boolean docs) throws Exception {
         var cors = new CorsConfiguration();
         cors.setAllowedOrigins(List.of(origin));
@@ -61,8 +82,8 @@ class SecurityConfig {
         cors.setAllowCredentials(true);
         cors.setExposedHeaders(List.of("Retry-After"));
         return http.cors(c -> c.configurationSource(request -> cors))
-            .addFilterBefore(new TrafficFilter(false), BearerTokenAuthenticationFilter.class)
-            .addFilterAfter(new TrafficFilter(true), BearerTokenAuthenticationFilter.class)
+            .addFilterBefore(new TrafficFilter(false, shared), BearerTokenAuthenticationFilter.class)
+            .addFilterAfter(new TrafficFilter(true, shared), BearerTokenAuthenticationFilter.class)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             // Session restoration requires a custom header and strict CORS. Other private APIs require bearer auth.
             .csrf(c -> c.ignoringRequestMatchers("/api/**"))
@@ -79,7 +100,10 @@ class SecurityConfig {
                  .requestMatchers(HttpMethod.PATCH, "/api/portfolios/*/entries/*").authenticated()
                  .requestMatchers(HttpMethod.GET, "/api/intelligence").authenticated()
                  .requestMatchers(HttpMethod.PATCH, "/api/intelligence/watch", "/api/intelligence/read").authenticated()
-                 .requestMatchers("/api/users/**").authenticated().anyRequest().denyAll();
+                 .requestMatchers(HttpMethod.GET, "/api/users/me", "/api/users/sessions").authenticated()
+                 .requestMatchers(HttpMethod.PATCH, "/api/users/profile", "/api/users/options",
+                    "/api/users/sessions", "/api/users/password", "/api/users/preferences").authenticated()
+                 .anyRequest().denyAll();
             })
             .oauth2ResourceServer(o -> o.jwt(j -> {})).build();
     }

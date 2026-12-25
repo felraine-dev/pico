@@ -122,7 +122,9 @@ function Rule({ watch }: { watch: Watch }) {
           onClick={() => setOpen(!open)}
         >
           <Bell size={15} />
-          {watch.target ? alertText(watch) + " · Edit" : tr("Set price alert")}
+          {watch.target
+            ? alertText(watch, tr) + " · " + tr("Edit")
+            : tr("Set price alert")}
         </button>
         {watch.target && (
           <button
@@ -160,7 +162,7 @@ function Rule({ watch }: { watch: Watch }) {
           <div className="flex gap-2 flex-wrap">
             <select
               className="border rounded-lg bg-background p-3"
-              aria-label="Alert condition"
+              aria-label={tr("Alert condition")}
               name="direction"
               defaultValue={watch.direction ?? "ABOVE"}
             >
@@ -175,7 +177,7 @@ function Rule({ watch }: { watch: Watch }) {
               type="number"
               inputMode="decimal"
               name="target"
-              aria-label="Target in USD"
+              aria-label={tr("Target in USD")}
               placeholder="USD"
               defaultValue={watch.target ?? ""}
               className="border rounded-lg bg-background p-3 w-36"
@@ -195,26 +197,30 @@ function Rule({ watch }: { watch: Watch }) {
 }
 
 function usePages<T>(items: T[], size: number, label: string) {
+  const tr = useText();
   const [selected, select] = useState(1);
   const pages = Math.max(1, Math.ceil(items.length / size));
   const page = Math.min(selected, pages);
   if (selected !== page) select(page);
   const start = (page - 1) * size;
   const controls = pages > 1 && (
-    <nav aria-label={label} className="inline-flex items-center gap-2 text-sm">
+    <nav
+      aria-label={tr(label)}
+      className="inline-flex flex-wrap items-center gap-2 text-sm"
+    >
       <button
         className="border rounded-lg px-3 py-2 hover:bg-accent disabled:opacity-40"
         disabled={page === 1}
         onClick={() => select(page - 1)}
       >
-        Previous
+        {tr("Previous")}
       </button>
       <span
         aria-live="polite"
         aria-atomic="true"
         className="tabular-nums muted"
       >
-        <span className="sr-only">Page </span>
+        <span className="sr-only">{tr("Page")} </span>
         {page} / {pages}
       </span>
       <button
@@ -222,7 +228,7 @@ function usePages<T>(items: T[], size: number, label: string) {
         disabled={page === pages}
         onClick={() => select(page + 1)}
       >
-        Next
+        {tr("Next")}
       </button>
     </nav>
   );
@@ -361,7 +367,7 @@ function Assistant({ state, stocks }: { state: State; stocks: Quote[] }) {
     if (!question) return;
     setChat((old) =>
       [
-        { question, reply: answer(question, state.watches, watched) },
+        { question, reply: answer(question, state.watches, watched, tr) },
         ...old,
       ].slice(0, 10),
     );
@@ -369,7 +375,7 @@ function Assistant({ state, stocks }: { state: State; stocks: Quote[] }) {
   }
   return (
     <div className="grid gap-8 lg:grid-cols-2 items-start lg:h-[clamp(23rem,100svh-20rem,31rem)] lg:grid-rows-[minmax(0,1fr)]">
-      <section className="panel p-5 sm:p-7 min-w-0 flex flex-col h-[32rem] lg:h-full lg:p-5">
+      <section className="panel p-5 sm:p-7 min-w-0 flex flex-col min-h-[32rem] lg:min-h-0 lg:h-full lg:p-5">
         <h2 className="market-heading flex items-center gap-2">
           <MessagesSquare size={20} />
           {tr("Ask Pico")}
@@ -395,7 +401,7 @@ function Assistant({ state, stocks }: { state: State; stocks: Quote[] }) {
             aria-label={tr("Ask Pico")}
           />
           <Button
-            aria-label="Send question"
+            aria-label={tr("Send question")}
             disabled={!draft.trim()}
             className="px-3"
           >
@@ -407,18 +413,18 @@ function Assistant({ state, stocks }: { state: State; stocks: Quote[] }) {
             <button
               className="border rounded-full py-2 px-3 text-sm hover:bg-accent"
               key={q}
-              onClick={() => ask(q)}
+              onClick={() => ask(tr(q))}
             >
-              {q}
+              {tr(q)}
             </button>
           ))}
         </div>
         <div
           ref={history}
           role="log"
-          aria-label="Pico conversation"
+          aria-label={tr("Pico conversation")}
           tabIndex={0}
-          className="mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-wrap:anywhere] [scrollbar-gutter:stable] pr-2"
+          className="mt-4 min-h-24 basis-36 grow-0 lg:flex-1 lg:min-h-0 overflow-y-auto overscroll-contain [overflow-wrap:anywhere] [scrollbar-gutter:stable] pr-2"
         >
           {chat.map((m, i) => (
             <div key={chat.length - i} className="mt-6 first:mt-0 text-sm">
@@ -457,7 +463,9 @@ function Assistant({ state, stocks }: { state: State; stocks: Quote[] }) {
               to={"/markets/" + q.company.symbol}
             >
               <strong>{q.company.name}</strong>
-              <p className="text-sm muted mt-2 leading-relaxed">{insight(q)}</p>
+              <p className="text-sm muted mt-2 leading-relaxed">
+                {insight(q, tr)}
+              </p>
             </Link>
           ))}
         </div>
@@ -480,8 +488,10 @@ function Notices({ state }: { state: State }) {
       {controls && (
         <div className="flex items-center justify-between flex-wrap gap-3 mb-2">
           <span className="text-sm muted">
-            {state.notices.length === 50 ? "Latest 50" : state.notices.length}{" "}
-            notifications
+            {state.notices.length === 50
+              ? tr("Latest 50")
+              : state.notices.length}{" "}
+            {tr("notifications")}
           </span>
           {controls}
         </div>
@@ -506,7 +516,7 @@ function Notices({ state }: { state: State }) {
               <span className="ml-3 text-sm muted">
                 {n.day} {tr("· Daily bar")}
               </span>
-              <p className="mt-2">{noticeText(n)}</p>
+              <p className="mt-2">{noticeText(n, tr)}</p>
             </Link>
             {!n.seen && (
               <Button

@@ -1,10 +1,5 @@
-import {
-  useState,
-  memo,
-  useSyncExternalStore,
-  type ComponentType,
-  type ReactNode,
-} from "react";
+import { useState, memo, type ComponentType } from "react";
+import { Logo, StickyHeader } from "./HeaderFrame";
 import { Link, NavLink } from "react-router-dom";
 import { Bell, Menu, CircleUser, Settings } from "lucide-react";
 import { Popover } from "radix-ui";
@@ -13,52 +8,13 @@ import { useTheme } from "@/providers/ThemeProvider";
 import { useText } from "@/services/translate";
 import { Button } from "@/components/ui/button";
 
-export function Logo({ compact = false }: { compact?: boolean }) {
-  const { session } = useTheme();
-  return (
-    <Link
-      aria-label="Pico"
-      title={session ? "Pico home" : "Pico"}
-      to={session ? "/dashboard" : "/"}
-      className="text-3xl font-bold tracking-[-.07em]"
-    >
-      {compact ? "p" : "pico"}
-      <span className="text-primary">.</span>
-    </Link>
-  );
-}
-function subscribeToScroll(update: () => void) {
-  window.addEventListener("scroll", update, { passive: true });
-  return () => window.removeEventListener("scroll", update);
-}
-
-export function StickyHeader({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  const scrolled = useSyncExternalStore(
-    subscribeToScroll,
-    () => window.scrollY > 0,
-  );
-  return (
-    <header
-      className={`top-bar sticky top-0 z-30 ${className}`}
-      data-scrolled={scrolled}
-    >
-      {children}
-    </header>
-  );
-}
-
 type Props = { Sidebar: ComponentType };
 function MobileNavigation({ Sidebar }: Props) {
+  const tr = useText();
   const [open, setOpen] = useState(false);
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger aria-label="Menu" className="md:hidden">
+      <Popover.Trigger aria-label={tr("Menu")} className="md:hidden">
         <Menu />
       </Popover.Trigger>
       <Popover.Content
