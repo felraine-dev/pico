@@ -11,12 +11,14 @@ import {
   request,
   type Theme,
   type Session,
+  type User,
 } from "@/services/api";
 const Context = createContext<{
   theme: Theme;
   change: (value: Theme) => void;
   busy: boolean;
   session: Session | null;
+  refreshProfile: (token: string, user: User) => void;
   start: (s: Session) => void;
   logout: (expired?: boolean) => void;
   expired: boolean;
@@ -63,10 +65,23 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         pending(false);
       }
     }
+    document.documentElement.dataset.locale = "en-US";
     save(null);
     mark(timeout);
   }
+  function refreshProfile(token: string, user: User) {
+    save((previous) =>
+      previous?.token === token
+        ? { ...previous, user: { ...user, theme: previous.user.theme } }
+        : previous,
+    );
+  }
+  useLayoutEffect(() => {
+    document.documentElement.lang = session?.user.language ?? "en";
+    document.documentElement.dataset.locale = session?.user.locale || "en-US";
+  }, [session]);
   function start(s: Session) {
+    document.documentElement.dataset.locale = s.user.locale || "en-US";
     save(s);
     mark(false);
     set(s.user.theme);
@@ -105,6 +120,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     pending(true);
     try {
       await request("/users/preferences", { theme: value }, session.token);
+      save((old) =>
+        old?.token === session.token
+          ? { ...old, user: { ...old.user, theme: value } }
+          : old,
+      );
     } catch (e) {
       set(theme);
       if (e instanceof Error && e.message === "Session expired.") logout(true);
@@ -115,7 +135,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }
   return (
     <Context.Provider
-      value={{ theme, change, busy, session, start, logout, expired }}
+      value={{
+        theme,
+        change,
+        busy,
+        session,
+        start,
+        refreshProfile,
+        logout,
+        expired,
+      }}
     >
       {error && <p role="alert">{error}</p>}
       {restoring ? <PicoLoader label="Checking session" /> : children}

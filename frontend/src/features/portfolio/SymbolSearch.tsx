@@ -1,3 +1,4 @@
+import { useText } from "@/services/translate";
 import { useEffect, useId, useState } from "react";
 import { Search } from "lucide-react";
 import { useMarket, searchMatch, type Company } from "../markets/data";
@@ -10,6 +11,8 @@ export function SymbolSearch({
   initial: string;
   holdings: Holding[];
 }) {
+  const tr = useText();
+
   const id = useId();
   const [text, setText] = useState(initial);
   const [open, setOpen] = useState(false);
@@ -57,7 +60,7 @@ export function SymbolSearch({
   }, [active, open, id]);
   return (
     <div className="relative min-w-0">
-      <label htmlFor={id}>Symbol</label>
+      <label htmlFor={id}>{tr("Symbol")}</label>
       <div className="relative">
         <Search
           size={16}
@@ -77,7 +80,7 @@ export function SymbolSearch({
           className={field + " pl-10"}
           autoComplete="off"
           maxLength={50}
-          placeholder="Company, brand or ticker"
+          placeholder={tr("Company, brand or ticker")}
           value={text}
           onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
@@ -120,7 +123,7 @@ export function SymbolSearch({
               {!term
                 ? "Try a name like Facebook or a ticker like META."
                 : !valid
-                  ? "Enter a company name or ticker."
+                  ? tr("Enter a company name or ticker.")
                   : loading
                     ? "Searching the directory…"
                     : result.error
@@ -147,7 +150,7 @@ export function SymbolSearch({
                 <span className="muted">{item.name}</span>
                 {item.alias && (
                   <p className="text-primary text-xs">
-                    Matched on {item.alias}
+                    {tr("Matched on")} {item.alias}
                   </p>
                 )}
               </li>

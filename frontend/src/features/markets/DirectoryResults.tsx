@@ -1,3 +1,4 @@
+import { useText } from "@/services/translate";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
@@ -14,6 +15,8 @@ type Page = {
 };
 
 export function DirectoryResults({ term }: { term: string }) {
+  const tr = useText();
+
   const [query, setQuery] = useState("");
   const [kind, filter] = useState("");
   const [page, go] = useState(1);
@@ -49,7 +52,7 @@ export function DirectoryResults({ term }: { term: string }) {
       {query !== term ? (
         <LoadingState />
       ) : term.trim() && !/[a-z0-9]/i.test(term) ? (
-        <p>Enter a company name or ticker.</p>
+        <p>{tr("Enter a company name or ticker.")}</p>
       ) : (
         <Results
           query={query}
@@ -75,6 +78,8 @@ function Results({
   kind: string;
   go: (page: number) => void;
 }) {
+  const tr = useText();
+
   const params = new URLSearchParams({ q: query, page: String(page), kind });
   const result = useMarket<Page>("/markets/search?" + params);
   if (result.error)
@@ -91,14 +96,19 @@ function Results({
         <span>
           {asOf
             ? "Nasdaq directory · " +
-              new Date(asOf).toLocaleDateString("en-US", {
-                timeZone: "America/New_York",
-              })
+              new Date(asOf).toLocaleDateString(
+                document.documentElement.dataset.locale || "en-US",
+                {
+                  timeZone: "America/New_York",
+                },
+              )
             : "Offline collection"}
         </span>
       </div>
       <p className="text-sm muted my-3">
-        Open a listing for details. Prices are available for selected symbols.
+        {tr(
+          "Open a listing for details. Prices are available for selected symbols.",
+        )}
       </p>
       <div className="divide-y">
         {items.map((company) => {
@@ -114,7 +124,7 @@ function Results({
                 <div className="muted break-words">{company.name}</div>
                 {alias && (
                   <span className="text-primary text-xs">
-                    Matched on {alias}
+                    {tr("Matched on")} {alias}
                   </span>
                 )}
               </div>
@@ -125,7 +135,9 @@ function Results({
         })}
       </div>
       {!items.length && (
-        <p className="py-8">No matches. Try a different name or ticker.</p>
+        <p className="py-8">
+          {tr("No matches. Try a different name or ticker.")}
+        </p>
       )}
       {pages > 1 && (
         <div className="flex items-center justify-between gap-1 text-sm mt-4">
@@ -135,7 +147,7 @@ function Results({
             disabled={page <= 1}
             onClick={() => go(page - 1)}
           >
-            Previous
+            {tr("Previous")}
           </Button>
           <span aria-live="polite">
             {page} / {pages}
@@ -146,7 +158,7 @@ function Results({
             disabled={page >= pages}
             onClick={() => go(page + 1)}
           >
-            Next
+            {tr("Next")}
           </Button>
         </div>
       )}

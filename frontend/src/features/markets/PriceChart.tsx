@@ -40,11 +40,14 @@ export function PriceChart({
   const first = points[0];
   const stamp = (time: number) =>
     intraday
-      ? new Date(time * 1000).toLocaleTimeString("en-US", {
-          timeZone: "America/New_York",
-          hour: "numeric",
-          minute: "2-digit",
-        }) + " ET"
+      ? new Date(time * 1000).toLocaleTimeString(
+          document.documentElement.dataset.locale || "en-US",
+          {
+            timeZone: "America/New_York",
+            hour: "numeric",
+            minute: "2-digit",
+          },
+        ) + " ET"
       : date(time * 1000);
   useLayoutEffect(() => {
     setFocus(null);
@@ -82,11 +85,14 @@ export function PriceChart({
       localization: {
         timeFormatter: (time: UTCTimestamp) =>
           intraday
-            ? new Date(time * 1000).toLocaleTimeString("en-US", {
-                timeZone: "America/New_York",
-                hour: "numeric",
-                minute: "2-digit",
-              })
+            ? new Date(time * 1000).toLocaleTimeString(
+                document.documentElement.dataset.locale || "en-US",
+                {
+                  timeZone: "America/New_York",
+                  hour: "numeric",
+                  minute: "2-digit",
+                },
+              )
             : date(time * 1000),
       },
       handleScroll: false,

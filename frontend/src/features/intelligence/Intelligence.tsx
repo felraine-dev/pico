@@ -1,3 +1,4 @@
+import { useText } from "@/services/translate";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -33,6 +34,8 @@ import {
 } from "./data";
 
 export function WatchButton({ symbol }: { symbol: string }) {
+  const tr = useText();
+
   const { data } = useInbox();
   const { data: overview } = useMarket<Overview>("/markets/overview");
   const edit = useEdit();
@@ -61,7 +64,7 @@ export function WatchButton({ symbol }: { symbol: string }) {
         ) : (
           <Bookmark size={17} />
         )}
-        {watch ? "Remove from watchlist" : "Add to watchlist"}
+        {watch ? tr("Remove from watchlist") : tr("Add to watchlist")}
       </Button>
       {edit.error && <p role="alert">{edit.error.message}</p>}
     </div>
@@ -69,19 +72,21 @@ export function WatchButton({ symbol }: { symbol: string }) {
 }
 
 export function WatchSummary({ stocks }: { stocks: Quote[] }) {
+  const tr = useText();
+
   const watches = useInbox().data?.watches;
   if (!watches?.length) return null;
   return (
     <section className="mb-8">
       <div className="flex justify-between gap-3 items-center">
         <Link className="market-heading" to="/watchlist">
-          Your watchlist
+          {tr("Your watchlist")}
         </Link>
         <Link
           className="inline-flex gap-1 text-sm items-center"
           to="/assistant"
         >
-          Ask Pico <ArrowUpRight size={16} />
+          {tr("Ask Pico")} <ArrowUpRight size={16} />
         </Link>
       </div>
       <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4">
@@ -104,6 +109,8 @@ export function WatchSummary({ stocks }: { stocks: Quote[] }) {
 }
 
 function Rule({ watch }: { watch: Watch }) {
+  const tr = useText();
+
   const edit = useEdit();
   const [open, setOpen] = useState(false);
   return (
@@ -115,7 +122,7 @@ function Rule({ watch }: { watch: Watch }) {
           onClick={() => setOpen(!open)}
         >
           <Bell size={15} />
-          {watch.target ? alertText(watch) + " · Edit" : "Set price alert"}
+          {watch.target ? alertText(watch) + " · Edit" : tr("Set price alert")}
         </button>
         {watch.target && (
           <button
@@ -128,7 +135,7 @@ function Rule({ watch }: { watch: Watch }) {
               )
             }
           >
-            Cancel alert
+            {tr("Cancel alert")}
           </button>
         )}
       </div>
@@ -157,8 +164,8 @@ function Rule({ watch }: { watch: Watch }) {
               name="direction"
               defaultValue={watch.direction ?? "ABOVE"}
             >
-              <option value="ABOVE">At or above</option>
-              <option value="BELOW">At or below</option>
+              <option value="ABOVE">{tr("At or above")}</option>
+              <option value="BELOW">{tr("At or below")}</option>
             </select>
             <input
               required
@@ -173,11 +180,12 @@ function Rule({ watch }: { watch: Watch }) {
               defaultValue={watch.target ?? ""}
               className="border rounded-lg bg-background p-3 w-36"
             />
-            <Button disabled={edit.isPending}>Save alert</Button>
+            <Button disabled={edit.isPending}>{tr("Save alert")}</Button>
           </div>
           <p className="muted">
-            One alert per symbol. It fires once, even if the first check already
-            meets your target.
+            {tr(
+              "One alert per symbol. It fires once, even if the first check already meets your target.",
+            )}
           </p>
         </form>
       )}
@@ -222,6 +230,8 @@ function usePages<T>(items: T[], size: number, label: string) {
 }
 
 function List({ state, stocks }: { state: State; stocks: Quote[] }) {
+  const tr = useText();
+
   const { visible, controls } = usePages(state.watches, 5, "Watchlist pages");
   const [term, setTerm] = useState("");
   const matches = term.trim() ? searchStocks(stocks, term).slice(0, 6) : [];
@@ -233,19 +243,21 @@ function List({ state, stocks }: { state: State; stocks: Quote[] }) {
           type="search"
           value={term}
           onChange={(e) => setTerm(e.target.value)}
-          aria-label="Find a featured stock or ETF"
-          placeholder="Find a featured stock or ETF"
+          aria-label={tr("Find a featured stock or ETF")}
+          placeholder={tr("Find a featured stock or ETF")}
         />
         <div className="flex flex-wrap gap-3 items-center">
           <span className="text-sm muted">
-            {state.watches.length} / 20 watched
+            {state.watches.length} {tr("/ 20 watched")}
           </span>
           {controls}
         </div>
       </div>
       {term.trim() && (
         <div className="panel p-4 mb-6 divide-y">
-          {!matches.length && <p>No featured matches. Try Apple or VOO.</p>}
+          {!matches.length && (
+            <p>{tr("No featured matches. Try Apple or VOO.")}</p>
+          )}
           {matches.map(({ company: c }) => (
             <div
               key={c.symbol}
@@ -262,16 +274,19 @@ function List({ state, stocks }: { state: State; stocks: Quote[] }) {
       {!state.watches.length && !term.trim() && (
         <div className="panel p-7">
           <Bookmark size={23} />
-          <h2 className="market-heading mt-4">Follow your first company</h2>
+          <h2 className="market-heading mt-4">
+            {tr("Follow your first company")}
+          </h2>
           <p className="muted mt-2 max-w-lg">
-            Search above or add a symbol from its stock page. Pico will flag
-            daily moves of 3% or more.
+            {tr(
+              "Search above or add a symbol from its stock page. Pico will flag daily moves of 3% or more.",
+            )}
           </p>
           <Link
             className="inline-block mt-5 underline"
             to="/markets?view=featured"
           >
-            Browse featured prices
+            {tr("Browse featured prices")}
           </Link>
         </div>
       )}
@@ -298,7 +313,7 @@ function List({ state, stocks }: { state: State; stocks: Quote[] }) {
                   </div>
                 ) : (
                   <span className="text-right lg:text-center">
-                    Price unavailable
+                    {tr("Price unavailable")}
                   </span>
                 )}
                 <div className="col-span-full lg:col-span-1 lg:justify-self-end">
@@ -311,11 +326,11 @@ function List({ state, stocks }: { state: State; stocks: Quote[] }) {
         })}
       </div>
       <p className="text-sm muted mt-5">
-        Pico checks the latest available daily bars every minute while the
-        server runs. Prices may be cached for three minutes. Daily moves of 3%
-        or more appear in{" "}
+        {tr(
+          "Pico checks the latest available daily bars every minute while the server runs. Prices may be cached for three minutes. Daily moves of 3% or more appear in",
+        )}{" "}
         <Link to="/notifications" className="underline">
-          Notifications
+          {tr("Notifications")}
         </Link>
         .
       </p>
@@ -324,6 +339,8 @@ function List({ state, stocks }: { state: State; stocks: Quote[] }) {
 }
 
 function Assistant({ state, stocks }: { state: State; stocks: Quote[] }) {
+  const tr = useText();
+
   const [draft, setDraft] = useState("");
   const [chat, setChat] = useState<{ question: string; reply: string }[]>([]);
   const history = useRef<HTMLDivElement>(null);
@@ -355,11 +372,12 @@ function Assistant({ state, stocks }: { state: State; stocks: Quote[] }) {
       <section className="panel p-5 sm:p-7 min-w-0 flex flex-col h-[32rem] lg:h-full lg:p-5">
         <h2 className="market-heading flex items-center gap-2">
           <MessagesSquare size={20} />
-          Ask Pico
+          {tr("Ask Pico")}
         </h2>
         <p className="muted text-sm mt-2">
-          Ask about a watched ticker, daily changes or price alerts. Replies use
-          simple rules and stay on this page.
+          {tr(
+            "Ask about a watched ticker, daily changes or price alerts. Replies use simple rules and stay on this page.",
+          )}
         </p>
         <form
           className="my-5 flex gap-2"
@@ -373,8 +391,8 @@ function Assistant({ state, stocks }: { state: State; stocks: Quote[] }) {
             className="bg-background border rounded-lg p-3 min-w-0 flex-1"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Ask about your watchlist"
-            aria-label="Ask Pico"
+            placeholder={tr("Ask about your watchlist")}
+            aria-label={tr("Ask Pico")}
           />
           <Button
             aria-label="Send question"
@@ -416,16 +434,16 @@ function Assistant({ state, stocks }: { state: State; stocks: Quote[] }) {
       </section>
       <section className="lg:max-h-full lg:flex lg:flex-col">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="market-heading">Watchlist insights</h2>
+          <h2 className="market-heading">{tr("Watchlist insights")}</h2>
           {controls}
         </div>
         {!watched.length && (
           <p className="muted mt-4">
-            Add a symbol to{" "}
+            {tr("Add a symbol to")}{" "}
             <Link className="underline" to="/watchlist">
-              your watchlist
+              {tr("your watchlist")}
             </Link>{" "}
-            to see daily changes here.
+            {tr("to see daily changes here.")}
           </p>
         )}
         <div
@@ -449,6 +467,8 @@ function Assistant({ state, stocks }: { state: State; stocks: Quote[] }) {
 }
 
 function Notices({ state }: { state: State }) {
+  const tr = useText();
+
   const edit = useEdit();
   const { visible, controls } = usePages(
     state.notices,
@@ -468,9 +488,9 @@ function Notices({ state }: { state: State }) {
       )}
       {!state.notices.length && (
         <p className="panel p-6">
-          No notifications yet.{" "}
+          {tr("No notifications yet.")}{" "}
           <Link className="underline" to="/watchlist">
-            Manage your watchlist and alerts
+            {tr("Manage your watchlist and alerts")}
           </Link>
         </p>
       )}
@@ -483,7 +503,9 @@ function Notices({ state }: { state: State }) {
           >
             <Link to={"/markets/" + n.symbol}>
               <strong>{n.symbol}</strong>
-              <span className="ml-3 text-sm muted">{n.day} · Daily bar</span>
+              <span className="ml-3 text-sm muted">
+                {n.day} {tr("· Daily bar")}
+              </span>
               <p className="mt-2">{noticeText(n)}</p>
             </Link>
             {!n.seen && (
@@ -492,7 +514,7 @@ function Notices({ state }: { state: State }) {
                 disabled={edit.isPending}
                 onClick={() => edit.mutate({ id: n.id })}
               >
-                Mark as read
+                {tr("Mark as read")}
               </Button>
             )}
           </div>
@@ -525,14 +547,16 @@ const titles = {
   notifications: "Notifications",
 };
 export function Intelligence({ page }: { page: keyof typeof titles }) {
+  const tr = useText();
+
   const query = useInbox();
   if (query.error) return <Failure error={query.error} retry={query.refetch} />;
   if (!query.data) return <PicoLoader />;
   return (
     <article className="market">
-      <h1 className="market-title">{titles[page]}</h1>
+      <h1 className="market-title">{tr(titles[page])}</h1>
       <p className="muted text-sm mt-3 mb-8">
-        {query.data.source} · USD · Daily bars
+        {query.data.source} {tr("· USD · Daily bars")}
       </p>
       {page === "notifications" ? (
         <Notices state={query.data} />

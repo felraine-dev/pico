@@ -71,6 +71,19 @@ class AccountsTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.points[0].value").exists());
         api.perform(get(history).param("range","1D").header("Authorization",auth))
             .andExpect(status().isTooManyRequests()).andExpect(header().exists("Retry-After"));
+        api.perform(patch("/api/users/password").header("Authorization",auth).contentType("application/json")
+            .content("""
+              {"currentPassword":"wrong","newPassword":"a replacement passphrase"}
+              """)).andExpect(status().isForbidden());
+        api.perform(patch("/api/users/password").header("Authorization",auth).contentType("application/json")
+            .content("""
+              {"currentPassword":"twelve letters","newPassword":"a replacement passphrase"}
+              """)).andExpect(status().isOk());
+        api.perform(get(me).header("Authorization",auth)).andExpect(status().isUnauthorized());
+        api.perform(post(restore).header("X-Pico-Session","1").cookie(cookie)).andExpect(status().isUnauthorized());
+        api.perform(post(login).contentType("application/json").content(credentials)).andExpect(status().isUnauthorized());
+        api.perform(post(login).contentType("application/json").content(credentials.replace("twelve letters","a replacement passphrase")))
+            .andExpect(status().isOk());
         var expired = encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(),
             JwtClaimsSet.builder().subject(UUID.randomUUID().toString()).issuedAt(Instant.now().minusSeconds(120))
             .expiresAt(Instant.now().minusSeconds(90)).build()));

@@ -1,6 +1,8 @@
+import { AppHeader, Logo, StickyHeader } from "./AppHeader";
+import { useText } from "@/services/translate";
 import { PicoLoader } from "@/components/common/PicoLoader";
-import { useInbox } from "@/features/intelligence/data";
-import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
+
+import { Link, Navigate, NavLink, Outlet } from "react-router-dom";
 import {
   Bell,
   Bookmark,
@@ -9,63 +11,15 @@ import {
   ChartPie,
   ReceiptText,
   MessagesSquare,
-  Menu,
   PanelLeftClose,
   PanelLeftOpen,
   ChartNoAxesCombined,
-  CircleUser,
   Inbox,
-  Settings,
 } from "lucide-react";
-import { Popover } from "radix-ui";
-import {
-  useCallback,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+
+import { useCallback, useState, type ReactNode } from "react";
 import { useTheme } from "@/providers/ThemeProvider";
 import { Button } from "@/components/ui/button";
-
-function Logo({ compact = false }: { compact?: boolean }) {
-  const { session } = useTheme();
-  return (
-    <Link
-      aria-label="Pico"
-      title={session ? "Pico home" : "Pico"}
-      to={session ? "/dashboard" : "/"}
-      className="text-3xl font-bold tracking-[-.07em]"
-    >
-      {compact ? "p" : "pico"}
-      <span className="text-primary">.</span>
-    </Link>
-  );
-}
-function subscribeToScroll(update: () => void) {
-  window.addEventListener("scroll", update, { passive: true });
-  return () => window.removeEventListener("scroll", update);
-}
-
-function StickyHeader({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  const scrolled = useSyncExternalStore(
-    subscribeToScroll,
-    () => window.scrollY > 0,
-  );
-  return (
-    <header
-      className={`top-bar sticky top-0 z-30 ${className}`}
-      data-scrolled={scrolled}
-    >
-      {children}
-    </header>
-  );
-}
 
 export function PublicHeader() {
   const { session } = useTheme();
@@ -120,6 +74,8 @@ function Sidebar({
   collapsed?: boolean;
   toggle?: () => void;
 }) {
+  const tr = useText();
+
   return (
     <nav className={collapsed ? "grid gap-7 p-3" : "grid gap-10 p-6"}>
       <div
@@ -132,7 +88,9 @@ function Sidebar({
         <Logo compact={collapsed} />
         {toggle && (
           <button
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={
+              collapsed ? tr("Expand sidebar") : tr("Collapse sidebar")
+            }
             aria-expanded={!collapsed}
             className="p-2 muted rounded-lg hover:bg-accent"
             onClick={toggle}
@@ -156,91 +114,21 @@ function Sidebar({
             ["/transactions", "Transactions", ReceiptText],
             ["/assistant", "Pico Assistant", MessagesSquare],
             ["/notifications", "Notifications", Bell],
-            ["/settings", "Settings", Settings],
           ] as const
         ).map(([path, label, Icon]) => (
           <NavLink
             key={path}
-            aria-label={label}
-            title={collapsed ? label : undefined}
+            aria-label={tr(label)}
+            title={collapsed ? tr(label) : undefined}
             to={path}
             className="flex gap-3 items-center p-3 rounded-lg hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-semibold"
           >
             <Icon size={19} />
-            {!collapsed && label}
+            {!collapsed && tr(label)}
           </NavLink>
         ))}
       </div>
     </nav>
-  );
-}
-function MobileNavigation() {
-  const { pathname } = useLocation();
-  return (
-    <Popover.Root key={pathname}>
-      <Popover.Trigger aria-label="Menu" className="md:hidden">
-        <Menu />
-      </Popover.Trigger>
-      <Popover.Content
-        className="panel max-h-[80dvh] overflow-y-auto"
-        align="start"
-      >
-        <Sidebar />
-      </Popover.Content>
-    </Popover.Root>
-  );
-}
-function NotificationIndicator() {
-  const count =
-    useInbox(20000).data?.notices?.filter((n) => !n.seen).length ?? 0;
-  return (
-    <Link
-      to="/notifications"
-      className="relative"
-      aria-label={
-        count ? count + " unread notifications" : "Open notifications"
-      }
-    >
-      <Bell size={20} />
-      {count > 0 && (
-        <span className="absolute -right-2 -top-2 rounded-full px-1 text-xs bg-primary text-primary-foreground">
-          {count}
-        </span>
-      )}
-    </Link>
-  );
-}
-function ProfileMenu() {
-  const { session, logout, busy } = useTheme();
-  return (
-    <Popover.Root>
-      <Popover.Trigger aria-label="Profile">
-        <CircleUser />
-      </Popover.Trigger>
-      <Popover.Content
-        align="end"
-        className="panel grid gap-3 p-4 max-w-64 break-all"
-      >
-        <strong>{session?.user.fullName}</strong>
-        {session?.user.email}
-        <Button disabled={busy} onClick={() => logout()}>
-          Log out
-        </Button>
-      </Popover.Content>
-    </Popover.Root>
-  );
-}
-function AppHeader() {
-  return (
-    <StickyHeader className="flex items-center gap-5 p-5 border-b">
-      <MobileNavigation />
-      <div className="md:hidden">
-        <Logo />
-      </div>
-      <div className="ml-auto" />
-      <NotificationIndicator />
-      <ProfileMenu />
-    </StickyHeader>
   );
 }
 export function ProtectedShell() {
@@ -280,7 +168,7 @@ export function ProtectedShell() {
         <Sidebar collapsed={collapsed} toggle={toggle} />
       </aside>
       <div className="flex-1 min-w-0">
-        <AppHeader />
+        <AppHeader Sidebar={Sidebar} />
         <PageContainer>
           <Outlet context={{ recent, remember }} />
         </PageContainer>

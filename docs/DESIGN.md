@@ -121,3 +121,7 @@ New portfolio opens a centered modal with focus on the name field. Transactions 
 The transparent tab icon follows browser color preference with a near-black or off-white p and an emerald dot. The web manifest uses a separate dark rounded tile.
 
 Circled question marks beside financial terms preview explanations on hover. Click or tap to keep one open. Escape or an outside click dismisses it.
+
+Settings uses section navigation on desktop and a section selector on smaller screens. Theme choices save immediately. Other preferences use explicit saves. Advanced mode hides financial term help.
+
+Settings opens from the top-bar profile menu on desktop and mobile. Interface language and regional formatting save separately. The English interface is the fallback for untranslated messages and provider data.
