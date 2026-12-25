@@ -1,3 +1,5 @@
+import { useText } from "@/services/translate";
+import { useTheme } from "@/providers/ThemeProvider";
 import { PicoLoader } from "@/components/common/PicoLoader";
 import { useEffect, useState } from "react";
 import { Link, useParams, useOutletContext } from "react-router-dom";
@@ -19,7 +21,10 @@ import { PriceChart } from "./PriceChart";
 import { WatchButton } from "../intelligence/Intelligence";
 
 function HistoryView({ symbol }: { symbol: string }) {
-  const [range, choose] = useState("1M");
+  const tr = useText();
+
+  const { session } = useTheme();
+  const [range, choose] = useState(session?.user.chartRange ?? "1M");
   const query = useMarket<History>(
     "/stocks/" + symbol + "/history?range=" + range,
   );
@@ -43,7 +48,7 @@ function HistoryView({ symbol }: { symbol: string }) {
       >
         {["1D", "1W", "1M", "3M", "6M", "1Y", "5Y", "Lifetime"].map((r) => (
           <button
-            key={r}
+            key={tr(r)}
             className="period"
             aria-pressed={range === r}
             onClick={() => choose(r)}
@@ -53,7 +58,11 @@ function HistoryView({ symbol }: { symbol: string }) {
         ))}
       </div>
       {query.error && <Failure error={query.error} retry={query.refetch} />}
-      {query.error && last && <p>Still showing {last.range}</p>}
+      {query.error && last && (
+        <p>
+          {tr("Still showing")} {last.range}
+        </p>
+      )}
       {!points ? (
         query.error ? null : (
           <div className="price-chart">
@@ -61,7 +70,7 @@ function HistoryView({ symbol }: { symbol: string }) {
           </div>
         )
       ) : points.length < 2 ? (
-        <p>Too few prices for this period.</p>
+        <p>{tr("Too few prices for this period.")}</p>
       ) : (
         <>
           <PriceChart
@@ -89,6 +98,8 @@ function HistoryView({ symbol }: { symbol: string }) {
 }
 
 function Statistics({ quote }: { quote: Quote }) {
+  const tr = useText();
+
   const query = useMarket<Metrics>(
     "/stocks/" + quote.company.symbol + "/metrics",
   );
@@ -112,7 +123,9 @@ function Statistics({ quote }: { quote: Quote }) {
     ],
     [
       "Volume",
-      bar.volume.toLocaleString("en-US"),
+      bar.volume.toLocaleString(
+        document.documentElement.dataset.locale || "en-US",
+      ),
       "The number of shares traded in this session. One share can trade many times.",
     ],
   ];
@@ -125,14 +138,16 @@ function Statistics({ quote }: { quote: Quote }) {
       ],
       [
         "Average volume",
-        query.data.averageVolume.toLocaleString("en-US"),
+        query.data.averageVolume.toLocaleString(
+          document.documentElement.dataset.locale || "en-US",
+        ),
         "The average daily share volume over the last 30 available sessions. Compare it with today’s volume to gauge activity.",
       ],
     );
   }
   return (
     <section className="border-t pt-7">
-      <h2 className="market-heading">Trading activity</h2>
+      <h2 className="market-heading">{tr("Trading activity")}</h2>
       <dl className="grid sm:grid-cols-2 gap-x-12 mt-3">
         {rows.map(([label, value, copy]) => (
           <div
@@ -148,11 +163,11 @@ function Statistics({ quote }: { quote: Quote }) {
       </dl>
       {quote.company.sector !== "ETF" && (
         <section className="mt-8">
-          <h2 className="market-heading">Company fundamentals</h2>
+          <h2 className="market-heading">{tr("Company fundamentals")}</h2>
           {ratios ? (
             <>
               <p className="muted text-sm my-3">
-                Finnhub · Trailing 12 months · Retrieved{" "}
+                {tr("Finnhub · Trailing 12 months · Retrieved")}{" "}
                 {date(ratios.fetchedAt)}
               </p>
               <dl className="grid sm:grid-cols-3 gap-5">
@@ -163,7 +178,7 @@ function Statistics({ quote }: { quote: Quote }) {
                       copy="The price-to-earnings ratio divides the share price by annual earnings per share. A P/E of 20 means investors pay $20 per dollar of annual earnings. A loss can make this comparison misleading."
                     />
                   </dt>
-                  <dd>{ratios.pe?.toFixed(2) ?? "Unavailable"}</dd>
+                  <dd>{ratios.pe?.toFixed(2) ?? tr("Unavailable")}</dd>
                 </div>
                 <div>
                   <dt>
@@ -173,7 +188,7 @@ function Statistics({ quote }: { quote: Quote }) {
                     />
                   </dt>
                   <dd>
-                    {ratios.eps == null ? "Unavailable" : money(ratios.eps)}
+                    {ratios.eps == null ? tr("Unavailable") : money(ratios.eps)}
                   </dd>
                 </div>
                 <div>
@@ -185,7 +200,7 @@ function Statistics({ quote }: { quote: Quote }) {
                   </dt>
                   <dd>
                     {ratios.netMargin == null
-                      ? "Unavailable"
+                      ? tr("Unavailable")
                       : percent(ratios.netMargin / 100)}
                   </dd>
                 </div>
@@ -207,6 +222,8 @@ function Statistics({ quote }: { quote: Quote }) {
   );
 }
 export function Details() {
+  const tr = useText();
+
   const { symbol = "" } = useParams();
   const query = useMarket<Overview>(
     "/stocks/" + encodeURIComponent(symbol) + "/quote",
@@ -222,7 +239,7 @@ export function Details() {
         className="inline-flex gap-1 items-center muted text-sm mb-7"
         to="/markets"
       >
-        <ChevronLeft size={17} /> Markets
+        <ChevronLeft size={17} /> {tr("Markets")}
       </Link>
       {query.error ? (
         <Failure error={query.error} retry={query.refetch} />
@@ -245,24 +262,24 @@ export function Details() {
                   {money(stock.latest.close)}
                 </strong>
                 <Change amount={movement(stock)} />
-                <span className="muted text-sm">daily change</span>
+                <span className="muted text-sm">{tr("daily change")}</span>
               </div>
               <p className="muted text-sm mt-2">
-                {query.data?.source} · USD · Daily close{" "}
+                {query.data?.source} {tr("· USD · Daily close")}{" "}
                 {date(stock.latest.time)}
               </p>
               <HistoryView key={symbol} symbol={stock.company.symbol} />
               <Statistics quote={stock} />
               <p className="mt-8 text-xs muted">
-                Charts by{" "}
+                {tr("Charts by")}{" "}
                 <a className="underline" href="https://www.tradingview.com/">
                   TradingView Lightweight Charts™
                 </a>
-                . For education only.
+                {tr(". For education only.")}
               </p>
             </>
           ) : (
-            <p>Pricing unavailable for this symbol.</p>
+            <p>{tr("Pricing unavailable for this symbol.")}</p>
           )}
         </>
       )}

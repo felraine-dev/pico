@@ -136,9 +136,11 @@ export function useSave() {
   });
 }
 export const shares = (n: number) =>
-  n.toLocaleString("en-US", { maximumFractionDigits: 6 });
+  n.toLocaleString(document.documentElement.dataset.locale || "en-US", {
+    maximumFractionDigits: 6,
+  });
 export const unitPrice = (n: number) =>
-  n.toLocaleString("en-US", {
+  n.toLocaleString(document.documentElement.dataset.locale || "en-US", {
     style: "currency",
     currency: "USD",
     minimumFractionDigits: 2,
@@ -148,9 +150,12 @@ export const field =
   "block w-full min-w-0 rounded-lg border p-3 mt-2 bg-background text-foreground";
 
 export const displayDate = (day: string) =>
-  new Date(day + "T00:00:00Z").toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  new Date(day + "T00:00:00Z").toLocaleDateString(
+    document.documentElement.dataset.locale || "en-US",
+    {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    },
+  );

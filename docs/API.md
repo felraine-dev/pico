@@ -2,7 +2,7 @@
 POST /api/auth/register takes fullName (1–100), email (max 254), password (12 characters minimum, 72 UTF-8 bytes maximum) and theme. Returns 201 or 409 for duplicate email.
 POST /api/auth/login takes email and password. Returns 200 or 401. Both successes return token, expiresAt (UTC) and user containing fullName, email and theme.
 
-Send Authorization with Bearer followed by the token for both user routes.
+Send Authorization with Bearer followed by the token for private user routes.
 GET /api/users/me returns the current user. PATCH /api/users/preferences takes a theme of midnight, sage or editorial and returns the updated user. Both return 200. Invalid bodies return 400. Missing or expired authentication returns 401. Do not depend on an error body.
 
 ## Market routes
@@ -38,3 +38,7 @@ GET /api/portfolios/{id} includes analytics for the authenticated owner. compari
 ## Phase 6B
 
 Authenticated POST /api/planner accepts exactly one of shares or budget, plus entry, buyFee, sellFee, held and basis. Use zero for unused fees and existing position fields. Optional exit enables sale estimates. All prices are manual USD amounts. Response fields are shares, cost, remaining, totalShares, totalBasis, average, proceeds, profit and percent. Invalid inputs return 400 or 422.
+
+## Settings
+
+PATCH /api/users/profile accepts fullName. PATCH /api/users/options accepts language (en, fr, es or fil), locale, chartRange, rising, advanced, alerts and moves. Both return the updated profile. PATCH /api/users/password takes currentPassword and newPassword and signs out all sessions on success. GET /api/users/sessions lists the active sessions of the current user. PATCH the same route with an id to revoke one session or a null id to revoke all.

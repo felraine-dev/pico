@@ -28,7 +28,9 @@ class PortfolioTest {
         UUID id = UUID.randomUUID();
         db.update("INSERT INTO users(id,full_name,email,password_hash) VALUES (?,'Test',?,'unused')",
             id,id+"@example.com");
-        var claims=JwtClaimsSet.builder().subject(id.toString()).expiresAt(Instant.now().plusSeconds(300)).build();
+        var session=UUID.randomUUID();
+        db.update("INSERT INTO login_sessions(id,user_id,expires_at) VALUES (?,?,now()+interval '5 minutes')",session,id);
+        var claims=JwtClaimsSet.builder().id(session.toString()).subject(id.toString()).expiresAt(Instant.now().plusSeconds(300)).build();
         return "Bearer "+encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(),claims)).getTokenValue();
     }
 
@@ -50,6 +52,13 @@ class PortfolioTest {
 
     @Test void ownershipReplayAndRollback() throws Exception {
         String a=user(), b=user(), path="/api/portfolios", auth="Authorization", json="application/json";
+        var sessions = "/api/users/sessions";
+        var list = api.perform(get(sessions).header(auth,b)).andExpect(jsonPath("$.length()").value(1))
+            .andReturn().getResponse().getContentAsString();
+        var otherId = mapper.readTree(list).get(0).get("id");
+        api.perform(patch(sessions).header(auth,a).contentType(json).content("{\"id\":"+otherId+"}"))
+            .andExpect(status().isOk());
+        api.perform(get(sessions).header(auth,b)).andExpect(status().isOk());
         api.perform(get(path)).andExpect(status().isUnauthorized());
         var book=api.perform(post(path).header(auth,a).contentType(json).content("{\"name\":\"Savings\"}"))
             .andExpect(status().isOk()).andReturn().getResponse();

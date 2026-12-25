@@ -12,3 +12,5 @@ Monitor checks watches every minute while Spring runs, using a single cached ove
 PortfolioController scopes reads and mutations to JWT subjects. Ledger replays recorded entries using BigDecimal. Only the configured owner can use personal quotes. Other accounts retain their own records with unpriced holdings when a private feed is configured. No quotes or derived valuations are persisted.
 
 Market and portfolio views share the Info component. Explanations are bundled with the UI and require no API calls.
+
+The signed-in shell keeps a memoized AppHeader outside the routed content. The notification subscription and account menu stay mounted across page changes.

@@ -31,6 +31,11 @@ class IntelligenceTest {
             IntelligenceController.Direction.ABOVE,new BigDecimal("103")));
         api.edit(b::toString,new IntelligenceController.Edit(IntelligenceController.Action.REMOVE,"AAPL",null,null));
         var prices = Map.of("AAPL",new WatchFeed.Close(LocalDate.of(2026,1,5),new BigDecimal("103"),new BigDecimal("100")));
+        db.update("INSERT INTO user_preferences(user_id,theme,alerts,moves) VALUES (?,'sage',false,false)",a);
+        monitor.evaluate(a,prices);
+        assertTrue(api.state(a::toString).notices().isEmpty());
+        assertNotNull(api.state(a::toString).watches().getFirst().target());
+        db.update("UPDATE user_preferences SET alerts=true,moves=true WHERE user_id=?",a);
         monitor.evaluate(a,Map.of());
         assertTrue(api.state(a::toString).notices().isEmpty());
         monitor.evaluate(a,prices);

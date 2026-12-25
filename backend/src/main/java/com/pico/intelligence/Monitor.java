@@ -32,6 +32,10 @@ class Monitor {
 
     void evaluate(UUID user, Map<String, WatchFeed.Close> prices) {
         boolean personal = feed.personal();
+        var prefs = db.queryForMap("""
+            SELECT coalesce(p.alerts,true) AS alerts, coalesce(p.moves,true) AS moves
+            FROM users u LEFT JOIN user_preferences p ON p.user_id=u.id WHERE u.id=?
+            """,user);
         var rules = db.query("""
             SELECT symbol,direction,target FROM watches WHERE user_id=? AND personal=? FOR UPDATE
             """, (r,i) -> new IntelligenceController.Watch(r.getString(1),r.getString(2),r.getBigDecimal(3)),
@@ -40,9 +44,9 @@ class Monitor {
             var bar = prices.get(rule.symbol());
             if (bar == null || bar.previous().signum() <= 0) continue;
             var delta = bar.price().subtract(bar.previous());
-            if (delta.abs().compareTo(bar.previous().multiply(new BigDecimal("0.03"))) >= 0)
+            if (Boolean.TRUE.equals(prefs.get("moves")) && delta.abs().compareTo(bar.previous().multiply(new BigDecimal("0.03"))) >= 0)
                 notifyUser(user, rule.symbol(), delta.signum()>0 ? "GAIN" : "LOSS", null, bar);
-            if (rule.target() == null) continue;
+            if (!Boolean.TRUE.equals(prefs.get("alerts")) || rule.target() == null) continue;
             int comparison = bar.price().compareTo(rule.target());
             if ("ABOVE".equals(rule.direction()) ? comparison >= 0 : comparison <= 0) {
                 notifyUser(user, rule.symbol(), rule.direction(), rule.target(), bar);

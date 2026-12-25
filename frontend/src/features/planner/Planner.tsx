@@ -1,3 +1,4 @@
+import { useText } from "@/services/translate";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useTheme } from "@/providers/ThemeProvider";
@@ -37,6 +38,8 @@ const example = {
 };
 
 function Results({ result: r }: { result: Estimate }) {
+  const tr = useText();
+
   const rows = [
     ["Shares to buy", shares(r.shares)],
     ["Purchase including fee", money(r.cost)],
@@ -50,7 +53,7 @@ function Results({ result: r }: { result: Estimate }) {
     <>
       {r.profit !== null ? (
         <>
-          <p className="muted">Profit or loss after fees</p>
+          <p className="muted">{tr("Profit or loss after fees")}</p>
           <p
             className={
               "text-3xl font-semibold my-2 " +
@@ -59,10 +62,15 @@ function Results({ result: r }: { result: Estimate }) {
           >
             {money(r.profit)}
           </p>
-          <p>{r.percent?.toFixed(2)}% return on total cost</p>
+          <p>
+            {r.percent?.toFixed(2)}
+            {tr("% return on total cost")}
+          </p>
         </>
       ) : (
-        <p className="muted">Add a sale price to estimate profit or loss.</p>
+        <p className="muted">
+          {tr("Add a sale price to estimate profit or loss.")}
+        </p>
       )}
       <dl className="mt-6">
         {rows.map(([name, value]) => (
@@ -70,7 +78,7 @@ function Results({ result: r }: { result: Estimate }) {
             key={name}
             className="flex flex-wrap justify-between gap-2 py-3 border-t"
           >
-            <dt className="muted">{name}</dt>
+            <dt className="muted">{tr(name)}</dt>
             <dd className="font-semibold tabular-nums">{value}</dd>
           </div>
         ))}
@@ -84,6 +92,8 @@ function Results({ result: r }: { result: Estimate }) {
 }
 
 export default function Planner() {
+  const tr = useText();
+
   const { session, logout } = useTheme();
   const [values, set] = useState(empty);
   const [budget, mode] = useState(false);
@@ -131,7 +141,7 @@ export default function Planner() {
     const step = cents ? "0.01" : "0.000001";
     return (
       <label className="text-sm min-w-0">
-        {label}
+        {tr(label)}
         <input
           className={field}
           type="number"
@@ -156,10 +166,11 @@ export default function Planner() {
   }
   return (
     <article className="market [overflow-wrap:anywhere]">
-      <h1 className="market-title">Trade Planner</h1>
+      <h1 className="market-title">{tr("Trade Planner")}</h1>
       <p className="muted mt-3 mb-7">
-        Try a hypothetical purchase in USD. Nothing is saved to your portfolio
-        and no orders are placed.
+        {tr(
+          "Try a hypothetical purchase in USD. Nothing is saved to your portfolio and no orders are placed.",
+        )}
       </p>
       <div className="grid lg:grid-cols-[1.2fr_1fr] gap-8 items-start">
         <form
@@ -180,7 +191,7 @@ export default function Planner() {
                   calc.reset();
                 }}
               >
-                {name}
+                {tr(name)}
               </Button>
             ))}
           </div>
@@ -193,8 +204,9 @@ export default function Planner() {
           </div>
           {budget && (
             <p className="muted text-sm mt-3">
-              Share count rounds down to six decimal places to stay within
-              budget.
+              {tr(
+                "Share count rounds down to six decimal places to stay within budget.",
+              )}
             </p>
           )}
           <label className="flex items-center gap-3 my-5">
@@ -207,7 +219,7 @@ export default function Planner() {
                 calc.reset();
               }}
             />
-            Include shares I already own
+            {tr("Include shares I already own")}
           </label>
           {existing && (
             <div className="grid sm:grid-cols-2 gap-4 mb-5">
@@ -216,9 +228,11 @@ export default function Planner() {
             </div>
           )}
           <section className="border-t pt-5">
-            <h2 className="market-heading">What if I sell?</h2>
+            <h2 className="market-heading">{tr("What if I sell?")}</h2>
             <p className="muted text-sm mt-1 mb-4">
-              Optional. Enter your own price for selling the entire position.
+              {tr(
+                "Optional. Enter your own price for selling the entire position.",
+              )}
             </p>
             <div className="grid sm:grid-cols-2 gap-4">
               {input("exit", "Sale price per share")}
@@ -227,21 +241,21 @@ export default function Planner() {
           </section>
           <div className="flex flex-wrap items-center gap-5 mt-6">
             <Button disabled={calc.isPending}>
-              {calc.isPending ? "Calculating…" : "Calculate"}
+              {calc.isPending ? tr("Calculating…") : tr("Calculate")}
             </Button>
             <button
               type="button"
               className="underline text-sm"
               onClick={() => reset(true)}
             >
-              Try an example
+              {tr("Try an example")}
             </button>
             <button
               type="button"
               className="underline muted text-sm"
               onClick={() => reset(false)}
             >
-              Reset
+              {tr("Reset")}
             </button>
           </div>
           {calc.error && (
@@ -253,13 +267,14 @@ export default function Planner() {
           )}
         </form>
         <section className="panel p-5 sm:p-7" aria-live="polite">
-          <h2 className="market-heading mb-5">Scenario summary</h2>
+          <h2 className="market-heading mb-5">{tr("Scenario summary")}</h2>
           {calc.data ? (
             <Results result={calc.data} />
           ) : (
             <p className="muted">
-              Enter a purchase and select Calculate to see your position size,
-              total cost and average cost per share.
+              {tr(
+                "Enter a purchase and select Calculate to see your position size, total cost and average cost per share.",
+              )}
             </p>
           )}
         </section>

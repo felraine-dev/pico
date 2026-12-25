@@ -1,3 +1,4 @@
+import { useText } from "@/services/translate";
 import { Analytics } from "../analytics/Analytics";
 import { ValueHistory, Allocation, PriceStatus } from "./Charts";
 import { displayDate } from "./data";
@@ -27,6 +28,8 @@ import {
 import { Transactions } from "./Transactions";
 
 function Create({ empty }: { empty: boolean }) {
+  const tr = useText();
+
   const save = useSave();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -42,18 +45,19 @@ function Create({ empty }: { empty: boolean }) {
       <Dialog.Trigger asChild>
         <Button>
           <Plus size={16} />
-          New portfolio
+          {tr("New portfolio")}
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm" />
         <Dialog.Content className="panel fixed z-50 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(28rem,92vw)] max-h-[90dvh] overflow-y-auto p-6">
           <Dialog.Title className="market-heading">
-            {empty ? "Create your first portfolio" : "New portfolio"}
+            {empty ? "Create your first portfolio" : tr("New portfolio")}
           </Dialog.Title>
           <Dialog.Description className="text-sm muted mt-2">
-            Give your portfolio a name you’ll recognize when recording
-            transactions.
+            {tr(
+              "Give your portfolio a name you’ll recognize when recording transactions.",
+            )}
           </Dialog.Description>
           <form
             className="mt-5 grid gap-5"
@@ -75,7 +79,7 @@ function Create({ empty }: { empty: boolean }) {
             }}
           >
             <label className="text-sm">
-              Portfolio name
+              {tr("Portfolio name")}
               <input
                 className={field}
                 name="name"
@@ -87,14 +91,16 @@ function Create({ empty }: { empty: boolean }) {
             </label>
             {save.error && <p role="alert">{save.error.message}</p>}
             <div className="flex gap-3 flex-wrap">
-              <Button disabled={save.isPending}>Create portfolio</Button>
+              <Button disabled={save.isPending}>
+                {tr("Create portfolio")}
+              </Button>
               <Dialog.Close asChild>
                 <Button
                   type="button"
                   variant="outline"
                   disabled={save.isPending}
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </Button>
               </Dialog.Close>
             </div>
@@ -106,6 +112,8 @@ function Create({ empty }: { empty: boolean }) {
 }
 
 export function Portfolios() {
+  const tr = useText();
+
   const books = useBooks();
   if (books.error) return <Failure error={books.error} retry={books.refetch} />;
   if (!books.data) return <PicoLoader />;
@@ -113,10 +121,11 @@ export function Portfolios() {
     <article className="market">
       <div className="flex justify-between flex-wrap items-start gap-6">
         <div>
-          <h1 className="market-title">Portfolios</h1>
+          <h1 className="market-title">{tr("Portfolios")}</h1>
           <p className="muted mt-3 max-w-md">
-            Track your investments in USD. Entries are private records and never
-            place orders.
+            {tr(
+              "Track your investments in USD. Entries are private records and never place orders.",
+            )}
           </p>
         </div>
         <Create empty={!books.data.length} />
@@ -139,6 +148,8 @@ export function Portfolios() {
 }
 
 function Amount({ value }: { value: number | null }) {
+  const tr = useText();
+
   return (
     <span
       className={
@@ -151,7 +162,7 @@ function Amount({ value }: { value: number | null }) {
               : ""
       }
     >
-      {value === null ? "Unavailable" : money(value)}
+      {value === null ? tr("Unavailable") : money(value)}
     </span>
   );
 }
@@ -185,6 +196,8 @@ function Term({ name }: { name: string }) {
   return <Info label={name} copy={explanations[name]} />;
 }
 function Overview({ detail }: { detail: Detail }) {
+  const tr = useText();
+
   const { book, summary: s, source, entries } = detail;
   const url = "/transactions?portfolio=" + book.id;
   return (
@@ -194,23 +207,23 @@ function Overview({ detail }: { detail: Detail }) {
         <Button asChild>
           <Link to={url}>
             <Plus size={16} />
-            Record transaction
+            {tr("Record transaction")}
           </Link>
         </Button>
       </div>
       <p className="text-sm muted mt-3">
         {source} · USD ·{" "}
         <Link className="underline" to={"/analytics?portfolio=" + book.id}>
-          View analytics
+          {tr("View analytics")}
         </Link>
       </p>
       <section className="panel p-5 sm:p-7 mt-7">
-        <p className="muted text-sm">Portfolio value</p>
+        <p className="muted text-sm">{tr("Portfolio value")}</p>
         <p className="text-3xl sm:text-4xl font-medium tracking-tight my-2 break-all">
-          {s.value === null ? "Unavailable" : money(s.value)}
+          {s.value === null ? tr("Unavailable") : money(s.value)}
         </p>
         <p className="text-sm">
-          Total gain or loss · <Amount value={s.gain} />{" "}
+          {tr("Total gain or loss ·")} <Amount value={s.gain} />{" "}
           <GainPercent value={s.gainPct} />
         </p>
         <dl className="grid gap-5 grid-cols-2 lg:grid-cols-5 mt-6 pt-5 border-t">
@@ -248,33 +261,34 @@ function Overview({ detail }: { detail: Detail }) {
       <PriceStatus detail={detail} />
       {!entries.length ? (
         <section className="mt-9">
-          <h2 className="market-heading">Start with a deposit</h2>
+          <h2 className="market-heading">{tr("Start with a deposit")}</h2>
           <p className="muted my-3">
-            Record cash before adding a purchase. You can use the same date for
-            both.
+            {tr(
+              "Record cash before adding a purchase. You can use the same date for both.",
+            )}
           </p>
           <Link className="underline" to={url}>
-            Add your first entry
+            {tr("Add your first entry")}
           </Link>
         </section>
       ) : (
         <>
           <ValueHistory points={detail.history} />
-          <h2 className="market-heading mt-9 mb-3">Holdings</h2>
+          <h2 className="market-heading mt-9 mb-3">{tr("Holdings")}</h2>
           {!s.holdings.length ? (
-            <p className="text-sm muted">No shares held.</p>
+            <p className="text-sm muted">{tr("No shares held.")}</p>
           ) : (
             <div className="divide-y border-y">
               <div className="hidden lg:grid grid-cols-6 gap-x-3 py-3 text-sm muted text-right">
-                <span className="text-left">Holding</span>
+                <span className="text-left">{tr("Holding")}</span>
                 <span>
                   <Term name="Avg. cost" />
                 </span>
                 <span>
                   <Term name="Cost basis" />
                 </span>
-                <span>Market price</span>
-                <span>Value</span>
+                <span>{tr("Market price")}</span>
+                <span>{tr("Value")}</span>
                 <span>
                   <Term name="Open P&L" />
                 </span>
@@ -291,7 +305,9 @@ function Overview({ detail }: { detail: Detail }) {
                     >
                       {h.symbol}
                     </Link>
-                    <p className="muted">{shares(h.shares)} shares</p>
+                    <p className="muted">
+                      {shares(h.shares)} {tr("shares")}
+                    </p>
                   </div>
                   <div>
                     <p className="muted mb-1 lg:hidden">
@@ -306,7 +322,7 @@ function Overview({ detail }: { detail: Detail }) {
                     {money(h.basis)}
                   </div>
                   <div>
-                    <p className="muted mb-1 lg:hidden">Market price</p>
+                    <p className="muted mb-1 lg:hidden">{tr("Market price")}</p>
                     {h.quote ? (
                       <>
                         {unitPrice(h.quote.price)}
@@ -319,8 +335,8 @@ function Overview({ detail }: { detail: Detail }) {
                     )}
                   </div>
                   <div>
-                    <p className="muted mb-1 lg:hidden">Value</p>
-                    {h.value === null ? "Unavailable" : money(h.value)}
+                    <p className="muted mb-1 lg:hidden">{tr("Value")}</p>
+                    {h.value === null ? tr("Unavailable") : money(h.value)}
                   </div>
                   <div>
                     <p className="muted mb-1 lg:hidden">
@@ -340,21 +356,17 @@ function Overview({ detail }: { detail: Detail }) {
       )}
       <details className="text-sm muted mt-8 max-w-2xl leading-relaxed">
         <summary className="cursor-pointer">
-          How Pico calculates your results
+          {tr("How Pico calculates your results")}
         </summary>
         <p className="mt-3">
-          Average cost includes purchase fees. Each sale releases a proportional
-          share of that cost. Realized profit subtracts that cost and sale fees
-          from proceeds. Open profit compares the latest available close with
-          the remaining cost.
+          {tr(
+            "Average cost includes purchase fees. Each sale releases a proportional share of that cost. Realized profit subtracts that cost and sale fees from proceeds. Open profit compares the latest available close with the remaining cost.",
+          )}
         </p>
         <p className="mt-2">
-          Total gain includes dividends and excludes net deposits. Its
-          percentage uses positive net deposits as the denominator. Realized and
-          open percentages use sold and remaining cost basis respectively.
-          Percentages are omitted when the denominator is zero or negative.
-          Quotes can be delayed or from different days. Record split-adjusted
-          quantities and prices manually. These estimates are for tracking only.
+          {tr(
+            "Total gain includes dividends and excludes net deposits. Its percentage uses positive net deposits as the denominator. Realized and open percentages use sold and remaining cost basis respectively. Percentages are omitted when the denominator is zero or negative. Quotes can be delayed or from different days. Record split-adjusted quantities and prices manually. These estimates are for tracking only.",
+          )}
         </p>
       </details>
     </>
@@ -376,6 +388,8 @@ function Selected({ id, view }: { id: string; view: View }) {
 }
 
 export function PortfolioPage({ view = "overview" }: { view?: View }) {
+  const tr = useText();
+
   const { id } = useParams();
   const [params, set] = useSearchParams();
   const books = useBooks();
@@ -389,16 +403,16 @@ export function PortfolioPage({ view = "overview" }: { view?: View }) {
         to="/portfolios"
         className="inline-flex items-center muted text-sm mb-6"
       >
-        <ChevronLeft size={16} /> Portfolios
+        <ChevronLeft size={16} /> {tr("Portfolios")}
       </Link>
       {view !== "overview" && (
         <div className="flex justify-between items-center flex-wrap gap-4 mb-5">
           <h1 className="market-title">
-            {view === "analytics" ? "Analytics" : "Transactions"}
+            {view === "analytics" ? tr("Analytics") : tr("Transactions")}
           </h1>
           {selected && (
             <label className="flex items-center gap-3 max-w-full min-w-0">
-              <span className="text-sm muted">Portfolio</span>
+              <span className="text-sm muted">{tr("Portfolio")}</span>
               <select
                 className="bg-background border p-3 rounded-lg min-w-0 max-w-full sm:max-w-72"
                 value={selected}
@@ -422,7 +436,7 @@ export function PortfolioPage({ view = "overview" }: { view?: View }) {
         />
       ) : (
         <Link to="/portfolios" className="block underline">
-          Choose or create a portfolio
+          {tr("Choose or create a portfolio")}
         </Link>
       )}
     </article>

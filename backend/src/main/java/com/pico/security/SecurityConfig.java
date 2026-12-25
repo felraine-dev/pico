@@ -34,9 +34,20 @@ class SecurityConfig {
     }
 
     @Bean
-    JwtDecoder decoder(SecretKey key) {
+    JwtDecoder decoder(SecretKey key, org.springframework.jdbc.core.JdbcTemplate db) {
         var decoder = NimbusJwtDecoder.withSecretKey(key).build();
-        decoder.setJwtValidator(new JwtTimestampValidator(Duration.ZERO));
+        var timestamps = new JwtTimestampValidator(Duration.ZERO);
+        decoder.setJwtValidator(jwt -> {
+            var result = timestamps.validate(jwt);
+            if (result.hasErrors()) return result;
+            if (jwt.getId() != null && jwt.getSubject() != null && jwt.getExpiresAt() != null &&
+                Boolean.TRUE.equals(db.queryForObject(
+                    "SELECT EXISTS(SELECT FROM login_sessions WHERE id=? AND user_id=? AND expires_at>now())",
+                    Boolean.class, UUID.fromString(jwt.getId()), UUID.fromString(jwt.getSubject()))))
+                return result;
+            return org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.failure(
+                new org.springframework.security.oauth2.core.OAuth2Error("invalid_token"));
+        });
         return decoder;
     }
 
