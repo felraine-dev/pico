@@ -51,8 +51,8 @@ const french = {
     "Je peux expliquer les variations passées et les alertes. Je ne peux pas prédire les prix ni conseiller de transactions.",
   "Try a watched ticker, “What moved most?” or “Show my alerts”.":
     "Essayez un symbole suivi ou choisissez une question suggérée.",
-  "Pico checks the latest available daily bar every minute while the server runs. A price alert fires once when the condition is met, even if it’s already met at the first check. Delays and caching apply.":
-    "Pico vérifie le dernier cours journalier disponible chaque minute tant que le serveur fonctionne. L’alerte se déclenche une seule fois, même si le seuil est déjà atteint à la première vérification. Les données peuvent être différées ou mises en cache.",
+  "Pico checks the latest available daily bar while you use Pico. A price alert fires once when the condition is met, even if it’s already met at the first check. Delays and caching apply.":
+    "Pico vérifie le dernier cours journalier disponible pendant votre utilisation de Pico. L’alerte se déclenche une seule fois, même si le seuil est déjà atteint à la première vérification. Les données peuvent être différées ou mises en cache.",
   "{price} ({change}) on {date}, compared with {previous} at the previous close.":
     "{price} ({change}) le {date}, contre {previous} à la clôture précédente.",
   Open: "Ouverture",
@@ -277,8 +277,8 @@ const french = {
     "Recherchez un titre ou ajoutez-le depuis sa fiche. Pico peut signaler les variations d’au moins 3 %.",
   "Browse featured prices": "Voir les cours à la une",
   "Price unavailable": "Cours indisponible",
-  "Pico checks the latest available daily bars every minute while the server runs. Prices may be cached for three minutes. Daily moves of 3% or more appear in":
-    "Pico vérifie les derniers cours chaque minute lorsque le serveur fonctionne. Les cours peuvent être conservés trois minutes. Les variations d’au moins 3 % apparaissent dans",
+  "Pico checks the latest available daily bars while you use Pico. Prices may be cached for three minutes. Daily moves of 3% or more appear in":
+    "Pico vérifie les derniers cours pendant votre utilisation de Pico. Les cours peuvent être conservés trois minutes. Les variations d’au moins 3 % apparaissent dans",
   "Ask about a watched ticker, daily changes or price alerts. Replies use simple rules and stay on this page.":
     "Posez une question en anglais sur un titre suivi, une variation ou une alerte. Les réponses suivent des règles simples et restent sur cette page.",
   "Watchlist insights": "Analyse de la liste de suivi",

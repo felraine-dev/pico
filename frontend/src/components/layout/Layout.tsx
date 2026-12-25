@@ -13,7 +13,7 @@ export function PublicHeader() {
       <div className="wrap h-20 flex items-center gap-3 sm:gap-6">
         <Logo />
         <nav className="hidden md:flex gap-7 ml-8 text-sm">
-          <a href="/#features">Coming soon</a>
+          <a href="/#features">Common questions</a>
           <a href="/#approach">Try the chart</a>
         </nav>
         <div className="ml-auto" />

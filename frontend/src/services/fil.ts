@@ -47,8 +47,8 @@ export default {
     "Maipapaliwanag ko ang mga naitalang pagbabago at mga alerto. Hindi ako makakahula ng presyo o makakapagrekomenda ng transaksiyon.",
   "Try a watched ticker, “What moved most?” or “Show my alerts”.":
     "Maglagay ng simbolo mula sa listahan mo o pumili ng mungkahing tanong.",
-  "Pico checks the latest available daily bar every minute while the server runs. A price alert fires once when the condition is met, even if it’s already met at the first check. Delays and caching apply.":
-    "Bawat minuto habang tumatakbo ang server, sinusuri ng Pico ang pinakahuling pang-araw-araw na presyo. Isang beses lang ang alerto kahit naabot na ang target sa unang pagsusuri. Maaaring may pagkaantala at pansamantalang nakaimbak ang datos.",
+  "Pico checks the latest available daily bar while you use Pico. A price alert fires once when the condition is met, even if it’s already met at the first check. Delays and caching apply.":
+    "Habang ginagamit mo ang Pico, sinusuri ng Pico ang pinakahuling pang-araw-araw na presyo. Isang beses lang ang alerto kahit naabot na ang target sa unang pagsusuri. Maaaring may pagkaantala at pansamantalang nakaimbak ang datos.",
   "{price} ({change}) on {date}, compared with {previous} at the previous close.":
     "{price} ({change}) noong {date}, kumpara sa {previous} sa nakaraang pagsasara.",
   Open: "Pagbubukas",
@@ -274,8 +274,8 @@ export default {
     "Maghanap sa itaas o magdagdag ng simbolo mula sa pahina nito. Maaaring mag-abiso ang Pico sa pagbabago ng 3% o higit pa.",
   "Browse featured prices": "Tingnan ang mga tampok na presyo",
   "Price unavailable": "Walang presyo",
-  "Pico checks the latest available daily bars every minute while the server runs. Prices may be cached for three minutes. Daily moves of 3% or more appear in":
-    "Sinusuri ng Pico ang arawang datos bawat minuto habang tumatakbo ang server. Maaaring naka-cache ang presyo nang tatlong minuto. Makikita ang mga pagbabagong 3% o higit pa sa",
+  "Pico checks the latest available daily bars while you use Pico. Prices may be cached for three minutes. Daily moves of 3% or more appear in":
+    "Sinusuri ng Pico ang arawang datos habang ginagamit mo ang app. Maaaring naka-cache ang presyo nang tatlong minuto. Makikita ang mga pagbabagong 3% o higit pa sa",
   "Ask about a watched ticker, daily changes or price alerts. Replies use simple rules and stay on this page.":
     "Magtanong sa Ingles tungkol sa simbolo, pagbabago o alerto. Simpleng mga tuntunin ang batayan ng mga sagot at mananatili ang mga ito rito.",
   "Watchlist insights": "Pagsusuri sa listahan",

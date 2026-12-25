@@ -20,8 +20,18 @@ class Monitor {
         this.transactions = transactions;
     }
 
+    @org.springframework.beans.factory.annotation.Value("${pico.on-demand:false}")
+    private boolean onDemand;
+
+    void onInbox(UUID user) {
+        if (!onDemand) return;
+        var prices = feed.snapshot();
+        transactions.executeWithoutResult(status -> evaluate(user, prices));
+    }
+
     @Scheduled(fixedDelayString="PT1M", initialDelayString="PT30S")
     void check() {
+        if (onDemand) return;
         var users = db.queryForList("SELECT DISTINCT user_id FROM watches WHERE personal=?",
             UUID.class, feed.personal()).stream().filter(feed::permitted).toList();
         if (users.isEmpty()) return;

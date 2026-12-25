@@ -12,6 +12,7 @@ final class AuthLimits {
 
     // PostgreSQL serializes updates per bucket. Keep only the newest max timestamps.
     long retrySeconds(String key, int max, int minutes) {
+        if (onDemand && cleanup.retrySeconds(1, java.time.Duration.ofMinutes(15)) == 0) purge();
         int admitted = db.update("""
             INSERT INTO auth_limits(bucket,hits)
             VALUES (sha256(convert_to(?, 'UTF8')), ARRAY[clock_timestamp()])
@@ -28,8 +29,16 @@ final class AuthLimits {
             """, Long.class, max, minutes, key);
     }
 
+    @org.springframework.beans.factory.annotation.Value("${pico.on-demand:false}")
+    private boolean onDemand;
+    private final WindowLimit cleanup = new WindowLimit();
+
     @Scheduled(fixedDelayString="PT15M", initialDelayString="PT1M")
     void expire() {
+        if (!onDemand) purge();
+    }
+
+    private void purge() {
         db.update("DELETE FROM auth_limits WHERE hits[1] < now() - interval '15 minutes'");
     }
 }
