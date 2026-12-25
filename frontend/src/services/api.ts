@@ -1,21 +1,31 @@
 export type Theme = "midnight" | "sage" | "editorial";
-export type User = { fullName: string; email: string; theme: Theme };
+export type Options = {
+  language: string;
+  locale: string;
+  chartRange: string;
+  advanced: boolean;
+  rising: boolean;
+  alerts: boolean;
+  moves: boolean;
+};
+export type User = Options & { fullName: string; email: string; theme: Theme };
 export type Session = { token: string; expiresAt: string; user: User };
 export async function request<T>(
   path: string,
   body: object,
   token?: string,
+  method?: "GET",
 ): Promise<T> {
   const res = await fetch(
     (import.meta.env.VITE_API_URL || "http://localhost:8080/api") + path,
     {
       credentials: token ? "omit" : "include",
-      method: token ? "PATCH" : "POST",
+      method: method ?? (token ? "PATCH" : "POST"),
       headers: {
         "Content-Type": "application/json",
         ...(token ? { Authorization: "Bearer " + token } : {}),
       },
-      body: JSON.stringify(body),
+      body: method === "GET" ? undefined : JSON.stringify(body),
     },
   );
   if (!res.ok)
@@ -30,9 +40,11 @@ export async function request<T>(
             ? token
               ? "Session expired."
               : "Email or password is incorrect."
-            : res.status === 400
-              ? "Please check your details."
-              : "Service unavailable. Please retry.",
+            : res.status === 403
+              ? "Check your current password."
+              : res.status === 400
+                ? "Please check your details."
+                : "Service unavailable. Please retry.",
     );
   return res.json();
 }

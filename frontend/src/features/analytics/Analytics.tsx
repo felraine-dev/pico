@@ -1,3 +1,4 @@
+import { useText } from "@/services/translate";
 import { useState, useLayoutEffect, useRef, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { money } from "../markets/data";
@@ -98,15 +99,20 @@ function Comparison({
   symbol: string;
   points: Detail["analytics"]["comparisons"][string];
 }) {
+  const tr = useText();
+
   if (points.length < 2)
     return (
       <p className="muted mt-4">
-        Comparison needs two matching portfolio and {symbol} closing values.
+        {tr("Comparison needs two matching portfolio and")} {symbol}{" "}
+        {tr("closing values.")}
       </p>
     );
   return <Plot points={points} symbol={symbol} />;
 }
 function Plot({ points, symbol }: { points: Series; symbol: string }) {
+  const tr = useText();
+
   const [index, select] = useState<number>();
   const { zero, vertices } = useChartMotion(points);
   const last = points.length - 1;
@@ -120,7 +126,7 @@ function Plot({ points, symbol }: { points: Series; symbol: string }) {
       >
         <span className="inline-flex items-center gap-2">
           <span className="w-6 border-t-2 border-primary" />
-          Portfolio <strong>{pct(active.portfolio)}</strong>
+          {tr("Portfolio")} <strong>{pct(active.portfolio)}</strong>
         </span>
         <span className="inline-flex items-center gap-2">
           <span
@@ -211,9 +217,10 @@ function Plot({ points, symbol }: { points: Series; symbol: string }) {
         <span>{displayDate(points[last].day)}</span>
       </div>
       <p className="text-sm muted mt-4">
-        Both start at 0% on the first shared close. Portfolio returns exclude
-        deposits and withdrawals and include recorded dividends. {symbol} shows
-        price changes only.
+        {tr(
+          "Both start at 0% on the first shared close. Portfolio returns exclude deposits and withdrawals and include recorded dividends.",
+        )}{" "}
+        {symbol} {tr("shows price changes only.")}
       </p>
     </>
   );
@@ -226,6 +233,8 @@ export function Analytics({
   detail: Detail;
   pending: boolean;
 }) {
+  const tr = useText();
+
   const { summary: s, analytics: a, book } = detail;
   const [choice, choose] = useState("SPY");
   const options = Object.keys(a.comparisons).filter(
@@ -250,14 +259,14 @@ export function Analytics({
             : detail.source + " · USD"}
         </span>
         <Link className="underline" to={"/portfolios/" + book.id}>
-          View holdings
+          {tr("View holdings")}
         </Link>
       </div>
       {!detail.entries.length ? (
         <div className="panel p-6">
-          Record your first transaction to see analytics.{" "}
+          {tr("Record your first transaction to see analytics.")}{" "}
           <Link className="underline" to={"/transactions?portfolio=" + book.id}>
-            Add an entry
+            {tr("Add an entry")}
           </Link>
         </div>
       ) : (
@@ -265,7 +274,9 @@ export function Analytics({
           <PriceStatus detail={detail} />
           <section className="panel p-5 sm:p-7">
             <div className="flex flex-wrap items-baseline gap-3 justify-between">
-              <h2 className="market-heading">Performance vs. {symbol}</h2>
+              <h2 className="market-heading">
+                {tr("Performance vs.")} {symbol}
+              </h2>
               <div className="flex flex-wrap items-center gap-3 max-w-full">
                 <Info
                   label="Benchmark"
@@ -292,10 +303,13 @@ export function Analytics({
           <ValueHistory points={detail.history} />
           <div className="grid lg:grid-cols-2 gap-x-12 gap-y-8 mt-9">
             <section>
-              <h2 className="market-heading">Open holdings by return</h2>
+              <h2 className="market-heading">
+                {tr("Open holdings by return")}
+              </h2>
               <p className="muted text-sm my-3">
-                Highest to lowest gain on remaining cost, excluding dividends.
-                Holding periods vary.
+                {tr(
+                  "Highest to lowest gain on remaining cost, excluding dividends. Holding periods vary.",
+                )}
               </p>
               {holdings.map((h) => (
                 <Link
@@ -310,7 +324,7 @@ export function Analytics({
                   </span>
                 </Link>
               ))}
-              {!s.holdings.length && <p>No open holdings.</p>}
+              {!s.holdings.length && <p>{tr("No open holdings.")}</p>}
               {holdings.length < s.holdings.length && (
                 <p className="muted">
                   Some returns are unavailable. Only priced holdings with a
@@ -319,10 +333,10 @@ export function Analytics({
               )}
             </section>
             <section>
-              <h2 className="market-heading">Dividend income</h2>
+              <h2 className="market-heading">{tr("Dividend income")}</h2>
               <p className="text-2xl my-3">
                 {money(s.dividends)}{" "}
-                <span className="muted text-sm">Lifetime</span>
+                <span className="muted text-sm">{tr("Lifetime")}</span>
               </p>
               {income.length ? (
                 income.map(([symbol, value]) => (
@@ -335,29 +349,32 @@ export function Analytics({
                   </div>
                 ))
               ) : (
-                <p className="muted">No dividends recorded.</p>
+                <p className="muted">{tr("No dividends recorded.")}</p>
               )}
             </section>
           </div>
           {s.cashWeight === null ? (
             <p className="muted mt-8">
-              Allocation needs a positive total and prices for all holdings.
+              {tr(
+                "Allocation needs a positive total and prices for all holdings.",
+              )}
             </p>
           ) : (
             <>
               <Allocation summary={s} />
               <section className="mt-9">
-                <h2 className="market-heading">Sector allocation</h2>
+                <h2 className="market-heading">{tr("Sector allocation")}</h2>
                 <p className="muted my-3 text-sm">
-                  ETFs are grouped together. Their underlying companies may
-                  overlap with your stocks.
+                  {tr(
+                    "ETFs are grouped together. Their underlying companies may overlap with your stocks.",
+                  )}
                 </p>
                 {ranked(a.sectors).map(([label, value]) => (
                   <div
                     key={label}
                     className="grid grid-cols-[8rem_1fr_4.5rem] items-center gap-2 py-2 text-sm"
                   >
-                    <span>{label}</span>
+                    <span>{tr(label)}</span>
                     <div className="h-2 bg-accent rounded-full">
                       <div
                         className="bg-primary rounded-full h-full"
@@ -369,9 +386,10 @@ export function Analytics({
                 ))}
                 {biggest && (
                   <p className="mt-5 border-l-2 border-primary pl-4">
-                    Your largest holding, <strong>{biggest.symbol}</strong>,
-                    accounts for {biggest.weight!.toFixed(2)}% of your portfolio
-                    including cash.
+                    {tr("Your largest holding,")}{" "}
+                    <strong>{biggest.symbol}</strong>
+                    {tr(", accounts for")} {biggest.weight!.toFixed(2)}
+                    {tr("% of your portfolio including cash.")}
                   </p>
                 )}
               </section>

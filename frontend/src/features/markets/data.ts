@@ -69,9 +69,12 @@ export type Metrics = {
   through: string;
 };
 export const money = (amount: number) =>
-  amount.toLocaleString("en-US", { style: "currency", currency: "USD" });
+  amount.toLocaleString(document.documentElement.dataset.locale || "en-US", {
+    style: "currency",
+    currency: "USD",
+  });
 export const percent = (value: number) =>
-  value.toLocaleString("en-US", {
+  value.toLocaleString(document.documentElement.dataset.locale || "en-US", {
     style: "percent",
     signDisplay: "exceptZero",
     minimumFractionDigits: 2,
@@ -79,12 +82,15 @@ export const percent = (value: number) =>
 export const movement = (q: Quote) =>
   q.latest && q.previous ? q.latest.close / q.previous - 1 : 0;
 export const date = (time: string | number) =>
-  new Date(time).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "America/New_York",
-  });
+  new Date(time).toLocaleDateString(
+    document.documentElement.dataset.locale || "en-US",
+    {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "America/New_York",
+    },
+  );
 
 export function useMarket<T>(
   path: string,

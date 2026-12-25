@@ -1,8 +1,11 @@
+import { useText } from "@/services/translate";
 import { useState } from "react";
 import { money } from "../markets/data";
 import { displayDate, type Detail } from "./data";
 
 export function PriceStatus({ detail }: { detail: Detail }) {
+  const tr = useText();
+
   const holdings = detail.summary.holdings;
   if (!holdings.length) return null;
   const dates = holdings.flatMap((h) => (h.quote ? [h.quote.day] : [])).sort();
@@ -14,23 +17,27 @@ export function PriceStatus({ detail }: { detail: Detail }) {
     <div className="muted text-sm my-4 space-y-1" role="status">
       {last && (
         <p>
-          Latest available closes ·{" "}
+          {tr("Latest available closes ·")}{" "}
           {first !== last ? displayDate(first) + " – " : ""}
-          {displayDate(last)}. Weekends and market holidays use the previous
-          available close.
+          {displayDate(last)}
+          {tr(
+            ". Weekends and market holidays use the previous available close.",
+          )}
         </p>
       )}
       {newer && (
         <p>
-          Recent transactions are included in your balance. The chart will
-          reflect them when new closes arrive.
+          {tr(
+            "Recent transactions are included in your balance. The chart will reflect them when new closes arrive.",
+          )}
         </p>
       )}
       {missing.length > 0 && (
         <p>
-          Missing closing prices for {missing.join(", ")}. Totals and allocation
-          need a price for every holding. Cash and recorded costs are still
-          available.
+          {tr("Missing closing prices for")} {missing.join(", ")}
+          {tr(
+            ". Totals and allocation need a price for every holding. Cash and recorded costs are still available.",
+          )}
         </p>
       )}
     </div>
@@ -38,6 +45,8 @@ export function PriceStatus({ detail }: { detail: Detail }) {
 }
 
 export function ValueHistory({ points }: { points: Detail["history"] }) {
+  const tr = useText();
+
   const [selected, setSelected] = useState<number | null>(null);
   const values = points.flatMap((p) => (p.value === null ? [] : [p.value]));
   const latest = points.reduce(
@@ -53,21 +62,22 @@ export function ValueHistory({ points }: { points: Detail["history"] }) {
   return (
     <section className="mt-8" aria-label="Portfolio value history">
       <div className="flex justify-between items-baseline gap-2 flex-wrap">
-        <h2 className="market-heading">Value history</h2>
+        <h2 className="market-heading">{tr("Value history")}</h2>
         {active && (
           <p className="text-sm">
             <span className="muted">{displayDate(active.day)}</span> ·{" "}
             <strong>
-              {active.value === null ? "Unavailable" : money(active.value)}
+              {active.value === null ? tr("Unavailable") : money(active.value)}
             </strong>
           </p>
         )}
       </div>
       {values.length < 2 ? (
         <p className="text-sm muted mt-3">
-          {values.length === 1 && "One valuation is available. "}The chart will
-          appear when two dates have complete prices. Your recorded transaction
-          prices stay unchanged.
+          {values.length === 1 && "One valuation is available. "}
+          {tr(
+            "The chart will appear when two dates have complete prices. Your recorded transaction prices stay unchanged.",
+          )}
         </p>
       ) : (
         <>
@@ -156,7 +166,7 @@ export function ValueHistory({ points }: { points: Detail["history"] }) {
                   aria-label={
                     displayDate(p.day) +
                     " " +
-                    (p.value === null ? "Unavailable" : money(p.value))
+                    (p.value === null ? tr("Unavailable") : money(p.value))
                   }
                   className="absolute top-0 h-full"
                   style={{
@@ -199,8 +209,9 @@ export function ValueHistory({ points }: { points: Detail["history"] }) {
             <span>{displayDate(points.at(-1)!.day)}</span>
           </div>
           <p className="mt-3 text-xs muted">
-            Recent daily values include deposits and withdrawals. Select a date
-            to inspect it.{" "}
+            {tr(
+              "Recent daily values include deposits and withdrawals. Select a date to inspect it.",
+            )}{" "}
             {points.some((p) => p.value === null) &&
               "Gaps mark dates with missing prices."}
           </p>
@@ -211,6 +222,8 @@ export function ValueHistory({ points }: { points: Detail["history"] }) {
 }
 
 export function Allocation({ summary: s }: { summary: Detail["summary"] }) {
+  const tr = useText();
+
   if (s.cashWeight === null) return null;
   const items = [
     ...s.holdings.map((h) => ({ name: h.symbol, weight: h.weight! })),
@@ -233,7 +246,7 @@ export function Allocation({ summary: s }: { summary: Detail["summary"] }) {
   const sum = rows.reduce((n, r) => n + r.weight, 0);
   return (
     <section className="mt-9">
-      <h2 className="market-heading">Allocation by asset</h2>
+      <h2 className="market-heading">{tr("Allocation by asset")}</h2>
       <div className="mt-5 grid gap-8 items-center sm:grid-cols-[11rem_1fr]">
         <div className="relative size-40 mx-auto grid place-items-center">
           <svg
@@ -262,7 +275,7 @@ export function Allocation({ summary: s }: { summary: Detail["summary"] }) {
             <strong className="block text-2xl text-foreground">
               {s.holdings.length}
             </strong>
-            {s.holdings.length === 1 ? "Holding" : "Holdings"}
+            {s.holdings.length === 1 ? tr("Holding") : tr("Holdings")}
           </span>
         </div>
         <div className="grid gap-4">

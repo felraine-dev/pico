@@ -1,3 +1,4 @@
+import { useText } from "@/services/translate";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,8 @@ function today() {
 }
 
 export function Transactions({ detail }: { detail: Detail }) {
+  const tr = useText();
+
   const { book, summary, entries } = detail;
   const save = useSave();
   const [kind, setKind] = useState<Kind>("DEPOSIT");
@@ -53,10 +56,10 @@ export function Transactions({ detail }: { detail: Detail }) {
     <>
       <div className="flex justify-between flex-wrap gap-3 items-center mb-6 text-sm">
         <p>
-          Available cash · <strong>{money(summary.cash)}</strong>
+          {tr("Available cash ·")} <strong>{money(summary.cash)}</strong>
         </p>
         <Link className="underline" to={"/portfolios/" + book.id}>
-          View holdings
+          {tr("View holdings")}
         </Link>
       </div>
       <form
@@ -115,7 +118,7 @@ export function Transactions({ detail }: { detail: Detail }) {
         }}
       >
         <h2 className="market-heading mb-4">
-          {original ? "Edit transaction" : "Record a transaction"}
+          {original ? tr("Edit transaction") : tr("Record a transaction")}
         </h2>
         <fieldset
           disabled={save.isPending}
@@ -135,7 +138,7 @@ export function Transactions({ detail }: { detail: Detail }) {
             >
               {Object.entries(kinds).map(([key, name]) => (
                 <option key={key} value={key}>
-                  {name}
+                  {tr(name)}
                 </option>
               ))}
             </select>
@@ -159,7 +162,7 @@ export function Transactions({ detail }: { detail: Detail }) {
           )}
           {trade && (
             <label>
-              Shares
+              {tr("Shares")}
               <input
                 required
                 name="quantity"
@@ -174,7 +177,7 @@ export function Transactions({ detail }: { detail: Detail }) {
             </label>
           )}
           <label>
-            {trade ? "Price per share" : "Amount"} (USD)
+            {trade ? tr("Price per share") : tr("Amount")} (USD)
             <input
               required
               key={kind}
@@ -190,7 +193,7 @@ export function Transactions({ detail }: { detail: Detail }) {
           </label>
           {trade && (
             <label>
-              Fee (USD)
+              {tr("Fee (USD)")}
               <input
                 required
                 className={field}
@@ -205,14 +208,18 @@ export function Transactions({ detail }: { detail: Detail }) {
           )}
         </fieldset>
         <p className="my-4 muted">
-          Manual record only.{" "}
+          {tr("Manual record only.")}{" "}
           {trade
-            ? "Search by company, brand or ticker and enter your executed price."
-            : "Use the amount credited or withdrawn."}{" "}
-          Same-day entries follow the order you add them.
+            ? tr(
+                "Search by company, brand or ticker and enter your executed price.",
+              )
+            : tr("Use the amount credited or withdrawn.")}{" "}
+          {tr("Same-day entries follow the order you add them.")}
         </p>
         <Button disabled={save.isPending || !!confirm}>
-          {original ? "Save changes" : "Record " + kinds[kind].toLowerCase()}
+          {original
+            ? tr("Save changes")
+            : tr("Record " + kinds[kind].toLowerCase())}
         </Button>
         {original && (
           <Button
@@ -225,7 +232,7 @@ export function Transactions({ detail }: { detail: Detail }) {
               save.reset();
             }}
           >
-            Cancel
+            {tr("Cancel")}
           </Button>
         )}
       </form>
@@ -240,14 +247,14 @@ export function Transactions({ detail }: { detail: Detail }) {
         </p>
       )}
       <div className="flex flex-wrap items-center gap-4 justify-between mt-9 mb-4">
-        <h2 className="market-heading">History</h2>
+        <h2 className="market-heading">{tr("History")}</h2>
         {entries.length > 10 && (
           <div className="flex text-sm gap-4">
             <button
               disabled={!current || !!confirm}
               onClick={() => setPage(current - 1)}
             >
-              Previous
+              {tr("Previous")}
             </button>
             <span>
               {current + 1} / {Math.ceil(entries.length / 10)}
@@ -256,14 +263,14 @@ export function Transactions({ detail }: { detail: Detail }) {
               disabled={!!confirm || (current + 1) * 10 >= entries.length}
               onClick={() => setPage(current + 1)}
             >
-              Next
+              {tr("Next")}
             </button>
           </div>
         )}
       </div>
       {!entries.length && (
         <p className="muted">
-          Start with a deposit to fund your first purchase.
+          {tr("Start with a deposit to fund your first purchase.")}
         </p>
       )}
       <div className="divide-y">
@@ -274,7 +281,7 @@ export function Transactions({ detail }: { detail: Detail }) {
           >
             <div>
               <strong>
-                {kinds[e.kind]} {e.symbol}
+                {tr(kinds[e.kind])} {e.symbol}
               </strong>
               <p className="muted">{displayDate(e.day)}</p>
             </div>
@@ -282,7 +289,11 @@ export function Transactions({ detail }: { detail: Detail }) {
               {e.quantity
                 ? shares(e.quantity) + " × " + unitPrice(e.amount)
                 : money(e.amount)}
-              {e.quantity && <p className="muted">Fee {money(e.fee)}</p>}
+              {e.quantity && (
+                <p className="muted">
+                  {tr("Fee")} {money(e.fee)}
+                </p>
+              )}
             </div>
             <div className="col-span-full lg:col-span-1 flex items-center justify-end gap-4 flex-wrap">
               <button
@@ -300,7 +311,7 @@ export function Transactions({ detail }: { detail: Detail }) {
                   );
                 }}
               >
-                Edit
+                {tr("Edit")}
               </button>
               <button
                 disabled={save.isPending || !!editing || !!confirm}
@@ -314,14 +325,15 @@ export function Transactions({ detail }: { detail: Detail }) {
                   });
                 }}
               >
-                Delete
+                {tr("Delete")}
               </button>
             </div>
             {confirm?.id === e.id && (
               <div className="col-span-full bg-accent p-4 rounded-lg flex flex-wrap gap-4 items-center">
                 <span>
-                  Remove this {kinds[e.kind].toLowerCase()} and recalculate
-                  balances? This cannot be undone.
+                  {tr(
+                    "Remove this transaction and recalculate balances? This cannot be undone.",
+                  )}
                 </span>
                 <Button
                   variant="outline"
@@ -343,13 +355,13 @@ export function Transactions({ detail }: { detail: Detail }) {
                     );
                   }}
                 >
-                  Confirm removal
+                  {tr("Confirm removal")}
                 </Button>
                 <button
                   disabled={save.isPending}
                   onClick={() => setConfirm(null)}
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </button>
               </div>
             )}
