@@ -1,3 +1,4 @@
+import { useText } from "@/services/translate";
 import { DirectoryResults } from "./DirectoryResults";
 import { WatchSummary } from "../intelligence/Intelligence";
 import { useState } from "react";
@@ -23,14 +24,16 @@ function SearchField({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const tr = useText();
+
   return (
     <label className="flex flex-1 gap-3 items-center border px-4 rounded-lg bg-card focus-within:ring-1 min-w-0">
       <Search className="muted shrink-0" size={18} />
       <input
         className="py-3 min-w-0 w-full focus-visible:outline-none"
         type="search"
-        placeholder="Company, brand or ticker"
-        aria-label="Company, brand or ticker"
+        placeholder={tr("Company, brand or ticker")}
+        aria-label={tr("Company, brand or ticker")}
         maxLength={50}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -45,6 +48,8 @@ const benchmarks: Record<string, string> = {
 };
 
 function Dashboard({ stocks }: { stocks: Quote[] }) {
+  const tr = useText();
+
   const { session } = useTheme();
   const { recent } = useOutletContext<{ recent: string[] }>();
   const [term, setTerm] = useState("");
@@ -52,7 +57,7 @@ function Dashboard({ stocks }: { stocks: Quote[] }) {
     (q) => q.latest && q.company.sector !== "ETF",
   );
   const ranked = companies.sort((a, b) => movement(b) - movement(a));
-  const [rising, setRising] = useState(true);
+  const [rising, setRising] = useState(session?.user.rising ?? true);
   const movers = ranked.filter((q) =>
     rising ? movement(q) > 0 : movement(q) < 0,
   );
@@ -61,7 +66,7 @@ function Dashboard({ stocks }: { stocks: Quote[] }) {
     <>
       <div className="flex justify-between gap-4 flex-wrap items-center mb-8">
         <h1 className="market-title">
-          Hello, {session?.user.fullName.split(" ")[0]}.
+          {tr("Hello,")} {session?.user.fullName.split(" ")[0]}.
         </h1>
         <div className="w-full sm:w-72">
           <SearchField value={term} onChange={setTerm} />
@@ -71,7 +76,7 @@ function Dashboard({ stocks }: { stocks: Quote[] }) {
         <>
           <WatchSummary stocks={stocks} />
           <div className="flex items-center gap-4">
-            <h2 className="market-heading">US market overview</h2>
+            <h2 className="market-heading">{tr("US market overview")}</h2>
             <Info
               label="ETFs"
               copy="An exchange-traded fund holds a basket of investments. These three funds follow different US indexes. Their share prices differ from index levels."
@@ -113,7 +118,7 @@ function Dashboard({ stocks }: { stocks: Quote[] }) {
       )}
       <div className="flex items-center justify-between gap-3 flex-wrap mt-9 mb-3">
         <h2 className="market-heading">
-          {term.trim() ? "Search results" : "Daily movers"}
+          {term.trim() ? tr("Search results") : tr("Daily movers")}
         </h2>
         {!term.trim() && (
           <div>
@@ -124,7 +129,7 @@ function Dashboard({ stocks }: { stocks: Quote[] }) {
                 aria-pressed={rising === (i === 0)}
                 onClick={() => setRising(i === 0)}
               >
-                {name}
+                {tr(name)}
               </button>
             ))}
           </div>
@@ -132,25 +137,27 @@ function Dashboard({ stocks }: { stocks: Quote[] }) {
       </div>
       <p className="muted text-sm mb-3">
         {term.trim()
-          ? "Search across US listings."
-          : `From ${companies.length} companies with prices. Changes compare the latest two daily closes.`}
+          ? tr("Search across US listings.")
+          : tr(
+              "From {count} companies with prices. Changes compare the latest two daily closes.",
+            ).replace("{count}", String(companies.length))}
       </p>
       {term.trim() ? (
         <DirectoryResults term={term} />
       ) : visible.length ? (
         <Rows items={visible} term={term} />
       ) : (
-        <EmptyState>No matching stocks in this group.</EmptyState>
+        <EmptyState>{tr("No matching stocks in this group.")}</EmptyState>
       )}
       <Link
         className="inline-flex gap-2 items-center mt-6 text-primary font-medium"
         to="/markets"
       >
-        Explore markets <ArrowRight size={16} />
+        {tr("Explore markets")} <ArrowRight size={16} />
       </Link>
       {!term.trim() && recent.length > 0 && (
         <section className="mt-10">
-          <h2 className="market-heading mb-3">Recently viewed</h2>
+          <h2 className="market-heading mb-3">{tr("Recently viewed")}</h2>
           <Rows
             items={recent.flatMap((symbol) =>
               stocks.filter((q) => q.company.symbol === symbol),
@@ -159,11 +166,11 @@ function Dashboard({ stocks }: { stocks: Quote[] }) {
         </section>
       )}
       <aside className="mt-10 border-l-2 border-primary pl-5 max-w-xl">
-        <strong>Why can two funds move in opposite directions?</strong>
+        <strong>{tr("Why can two funds move in opposite directions?")}</strong>
         <p className="muted mt-2">
-          Each fund holds a different mix of companies. A move in technology
-          shares may affect one fund more than another. Open a fund above to see
-          what it tracks.
+          {tr(
+            "Each fund holds a different mix of companies. A move in technology shares may affect one fund more than another. Open a fund above to see what it tracks.",
+          )}
         </p>
       </aside>
     </>
@@ -171,6 +178,8 @@ function Dashboard({ stocks }: { stocks: Quote[] }) {
 }
 
 function Featured({ stocks }: { stocks: Quote[] }) {
+  const tr = useText();
+
   const [params, set] = useSearchParams();
   const term = params.get("q") || "",
     sector = params.get("sector") || "",
@@ -204,7 +213,7 @@ function Featured({ stocks }: { stocks: Quote[] }) {
           value={sector}
           onChange={(e) => update("sector", e.target.value)}
         >
-          <option value="">All sectors</option>
+          <option value="">{tr("All sectors")}</option>
           {[...new Set(stocks.map((q) => q.company.sector))].sort().map((s) => (
             <option key={s}>{s}</option>
           ))}
@@ -215,11 +224,11 @@ function Featured({ stocks }: { stocks: Quote[] }) {
           value={sort}
           onChange={(e) => update("sort", e.target.value)}
         >
-          <option value="relevance">Best match</option>
-          <option value="symbol">Symbol A–Z</option>
-          <option value="price">Highest price</option>
-          <option value="up">Biggest rise</option>
-          <option value="down">Biggest fall</option>
+          <option value="relevance">{tr("Best match")}</option>
+          <option value="symbol">{tr("Symbol A–Z")}</option>
+          <option value="price">{tr("Highest price")}</option>
+          <option value="up">{tr("Biggest rise")}</option>
+          <option value="down">{tr("Biggest fall")}</option>
         </select>
       </div>
       <div className="flex justify-between gap-3 items-center border-b pb-3">
@@ -235,9 +244,9 @@ function Featured({ stocks }: { stocks: Quote[] }) {
         <Rows items={visible} term={term} />
       ) : (
         <EmptyState>
-          No matches in this collection.
+          {tr("No matches in this collection.")}
           <button className="underline" onClick={() => set({})}>
-            Clear filters
+            {tr("Clear filters")}
           </button>
         </EmptyState>
       )}
@@ -246,15 +255,17 @@ function Featured({ stocks }: { stocks: Quote[] }) {
 }
 
 export function Explore({ dashboard = false }: { dashboard?: boolean }) {
+  const tr = useText();
+
   const [params, set] = useSearchParams();
   const term = params.get("q") || "";
   const featured = params.get("view") === "featured";
   if (dashboard) return <OverviewPanel dashboard />;
   return (
     <div className="market">
-      <h1 className="market-title">Markets</h1>
+      <h1 className="market-title">{tr("Markets")}</h1>
       <p className="muted mt-3 mb-6">
-        Search US stocks and ETFs by name, brand or ticker.
+        {tr("Search US stocks and ETFs by name, brand or ticker.")}
       </p>
       <SearchField
         value={term}
@@ -265,13 +276,13 @@ export function Explore({ dashboard = false }: { dashboard?: boolean }) {
           className={!featured ? "font-semibold text-primary" : "muted"}
           to="/markets"
         >
-          Directory
+          {tr("Directory")}
         </Link>
         <Link
           className={featured ? "font-semibold text-primary" : "muted"}
           to="/markets?view=featured"
         >
-          Featured prices
+          {tr("Featured prices")}
         </Link>
       </div>
       {featured ? (

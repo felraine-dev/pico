@@ -10,3 +10,9 @@ V3 adds watches and notifications scoped to the authenticated user and feed mode
 V4 adds portfolios and portfolio_entries. Names are unique per owner ignoring case. The portfolio row lock serializes writes and revision prevents duplicate submissions from the same snapshot. Monetary amounts and fractional shares use NUMERIC. Records replay by date and then insertion ID. All writes validate balances before commit. See [portfolio methodology](PORTFOLIO.md).
 
 V5 was applied during local review. Keep the migration for Flyway compatibility and preserve previously saved completions. Pico no longer reads or writes completed_lessons.
+
+V6 extends user_preferences with regional display, chart, dashboard, guidance and notification preferences. login_sessions stores a random session ID, owner and timestamps. No raw tokens are stored. Expired sessions are removed on subsequent sign-ins.
+
+V7 adds user_preferences.language. Existing fr-FR accounts start in French. Regional format changes are independent thereafter.
+
+V8 allows es and fil interface language codes and preserves existing language and regional preferences.

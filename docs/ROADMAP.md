@@ -64,15 +64,17 @@ Merged through PR #4. Explain stock metrics and portfolio calculations beside th
 
 ### Phase 6 — Analytics and Trade Planner
 
+Merged through PR #5.
+
 Day 6:
 
-- 6A — Analytics implemented locally for review. Transfer-adjusted ETF comparisons, value history, sector and asset allocation, open holding rankings, dividend income and largest position weight.
-- 6B — Implemented locally for review. Hypothetical scenarios, average cost, position sizing and profit or loss calculators.
+- 6A — Analytics. Transfer-adjusted ETF comparisons, value history, sector and asset allocation, open holding rankings, dividend income and largest position weight.
+- 6B — Trade Planner. Hypothetical scenarios, average cost, position sizing and profit or loss calculators.
 - Responsive layouts for analytics and planning. No trade execution or price predictions.
 
 ### Phase 7 — Settings and Personalization
 
-Day 7:
+First local review covers profile names, security and session controls, themes, guidance, notification controls, dashboard defaults and regional formats. English, French, Spanish and Filipino are available for core signed-in screens. Further translation coverage remains pending.
 
 - Expand the existing appearance-only Settings page into accessible sections.
 - Profile and account details.

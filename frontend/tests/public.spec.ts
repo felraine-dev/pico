@@ -55,11 +55,33 @@ test("session and logout with simulated API", async ({ page }) => {
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page).toHaveURL(/dashboard$/);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "sage");
+  const header = page.getByRole("banner");
+  const profile = header.getByRole("button", { name: "Profile", exact: true });
+  await expect(profile).toBeVisible();
+  const controls = await header.locator("button,a").elementHandles();
+  expect(controls).toHaveLength(4);
+  const x = (await profile.boundingBox())!.x;
+  await page.getByRole("link", { name: "Trade Planner" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Trade Planner" }),
+  ).toBeVisible();
+  await page.evaluate(
+    () => (document.querySelector("main")!.style.minHeight = "200vh"),
+  );
+  await expect.poll(async () => (await profile.boundingBox())!.x).toBe(x);
+  await page.evaluate(
+    () => (document.querySelector("main")!.style.minHeight = ""),
+  );
   await page.route("**/api/users/preferences", (route) =>
     route.fulfill({ json: route.request().postDataJSON() }),
   );
+  await page.getByRole("button", { name: "Profile", exact: true }).click();
   await page.getByRole("link", { name: "Settings" }).click();
   await expect(page).toHaveURL(/settings$/);
+  for (const control of controls)
+    expect(
+      await control.evaluate((node) => node.isConnected || node.outerHTML),
+    ).toBe(true);
   await page.getByRole("button", { name: "Editorial" }).click();
   await expect(page.getByRole("button", { name: "Editorial" })).toBeEnabled();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "editorial");
@@ -70,7 +92,7 @@ test("session and logout with simulated API", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.getByLabel("Menu", { exact: true }).click();
   await page.getByRole("link", { name: "Pico" }).first().click();
-  await page.getByLabel("Menu", { exact: true }).click();
+  await page.getByRole("button", { name: "Profile", exact: true }).click();
   await page.getByRole("link", { name: "Settings" }).click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await page.getByLabel("Profile").click();

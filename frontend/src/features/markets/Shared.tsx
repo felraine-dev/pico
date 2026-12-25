@@ -1,3 +1,5 @@
+import { useText } from "@/services/translate";
+import { useTheme } from "@/providers/ThemeProvider";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, CircleHelp } from "lucide-react";
@@ -12,16 +14,21 @@ import {
 } from "./data";
 
 export function Failure({ error, retry }: { error: Error; retry: () => void }) {
+  const tr = useText();
+
   return (
     <div role="alert" className="my-6">
       {error.message}{" "}
       <button className="underline" onClick={retry}>
-        Try again
+        {tr("Try again")}
       </button>
     </div>
   );
 }
 export function Info({ label, copy }: { label: string; copy: string }) {
+  const tr = useText();
+
+  const { session } = useTheme();
   const [mode, setMode] = useState<"closed" | "preview" | "pinned">("closed");
   const timeout = useRef<number | undefined>(undefined);
   function cancel() {
@@ -35,6 +42,8 @@ export function Info({ label, copy }: { label: string; copy: string }) {
       150,
     );
   }
+  if (session?.user.advanced)
+    return <span className="muted text-sm">{tr(label)}</span>;
   return (
     <Popover.Root
       open={mode !== "closed"}
@@ -60,12 +69,12 @@ export function Info({ label, copy }: { label: string; copy: string }) {
         onPointerLeave={leave}
         className="inline-flex items-center gap-1.5 muted text-sm hover:underline"
       >
-        {label}
+        {tr(label)}
         <CircleHelp size={15} className="shrink-0 text-primary" />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
-          aria-label={label}
+          aria-label={tr(label)}
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => e.preventDefault()}
           onPointerEnter={cancel}
@@ -74,8 +83,8 @@ export function Info({ label, copy }: { label: string; copy: string }) {
           collisionPadding={16}
           className="panel p-5 z-50 text-sm max-w-[min(20rem,88vw)] shadow-lg"
         >
-          <strong>{label}</strong>
-          <p className="mt-2 muted">{copy}</p>
+          <strong>{tr(label)}</strong>
+          <p className="mt-2 muted">{tr(copy)}</p>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -118,6 +127,8 @@ export function Trend({ quote }: { quote: Quote }) {
   );
 }
 export function Rows({ items, term = "" }: { items: Quote[]; term?: string }) {
+  const tr = useText();
+
   return (
     <div className="divide-y">
       {items.map((q) => {
@@ -133,7 +144,7 @@ export function Rows({ items, term = "" }: { items: Quote[]; term?: string }) {
               <div className="muted text-sm break-words">{q.company.name}</div>
               {alias && (
                 <div className="text-xs text-primary mt-1">
-                  Matched on {alias}
+                  {tr("Matched on")} {alias}
                 </div>
               )}
             </div>
@@ -154,7 +165,9 @@ export function Rows({ items, term = "" }: { items: Quote[]; term?: string }) {
                 </div>
               </>
             ) : (
-              <span className="col-span-2 text-right muted">Unavailable</span>
+              <span className="col-span-2 text-right muted">
+                {tr("Unavailable")}
+              </span>
             )}
             <ArrowUpRight size={16} className="hidden sm:block muted" />
           </Link>
