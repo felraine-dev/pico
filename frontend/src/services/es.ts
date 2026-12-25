@@ -360,8 +360,10 @@ export default {
     "El gráfico aparecerá cuando haya precios completos en dos fechas. Tus precios registrados no cambian.",
   "Recent daily values include deposits and withdrawals. Select a date to inspect it.":
     "Los valores incluyen depósitos y retiradas. Selecciona una fecha para ver detalles.",
-  "Comparison needs two matching portfolio and": "Para comparar la cartera con",
-  "closing values.": "se necesitan dos cierres comunes.",
+  "One matching date so far. Check back after the next close with complete prices.":
+    "Solo hay una fecha en común. Vuelve después del próximo cierre con precios completos.",
+  "No matching dates yet. The chart needs two dates with both a portfolio value and a benchmark price. For a new portfolio, check back after two weekday closes.":
+    "Aún no hay fechas en común. Se necesitan dos fechas con el valor de la cartera y el precio de referencia. Si la cartera es nueva, vuelve después de dos cierres entre semana.",
   "Both start at 0% on the first shared close. Portfolio returns exclude deposits and withdrawals and include recorded dividends.":
     "Ambos parten del 0 % en el primer cierre común. La rentabilidad excluye depósitos y retiradas e incluye los dividendos registrados.",
   "shows price changes only.": "solo refleja cambios de precio.",

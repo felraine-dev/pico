@@ -367,9 +367,10 @@ const french = {
     "Le graphique apparaîtra dès que deux dates disposeront de tous les cours. Les prix saisis restent inchangés.",
   "Recent daily values include deposits and withdrawals. Select a date to inspect it.":
     "Les valeurs incluent les dépôts et retraits. Sélectionnez une date pour plus de détails.",
-  "Comparison needs two matching portfolio and":
-    "La comparaison nécessite deux clôtures communes au portefeuille et à",
-  "closing values.": "pour la période.",
+  "One matching date so far. Check back after the next close with complete prices.":
+    "Une seule date commune pour le moment. Revenez après la prochaine clôture avec des cours complets.",
+  "No matching dates yet. The chart needs two dates with both a portfolio value and a benchmark price. For a new portfolio, check back after two weekday closes.":
+    "Aucune date commune pour le moment. Il faut deux dates avec une valeur du portefeuille et un cours de référence. Pour un nouveau portefeuille, revenez après deux clôtures en semaine.",
   "Both start at 0% on the first shared close. Portfolio returns exclude deposits and withdrawals and include recorded dividends.":
     "Les courbes partent de 0 % à la première clôture commune. Le rendement exclut les dépôts et retraits et inclut les dividendes enregistrés.",
   "shows price changes only.": "indique uniquement la variation du cours.",

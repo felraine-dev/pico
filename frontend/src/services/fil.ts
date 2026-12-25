@@ -364,9 +364,10 @@ export default {
     "Lalabas ang graph kapag kumpleto ang mga presyo sa dalawang petsa. Hindi magbabago ang mga presyong itinala mo.",
   "Recent daily values include deposits and withdrawals. Select a date to inspect it.":
     "Kasama ang mga deposito at withdrawal. Pumili ng petsa para sa detalye.",
-  "Comparison needs two matching portfolio and":
-    "Para maihambing ang portfolio sa",
-  "closing values.": "kailangan ng dalawang magkatugmang petsa ng pagsasara.",
+  "One matching date so far. Check back after the next close with complete prices.":
+    "Isang petsa pa lang ang magkatugma. Balikan pagkatapos ng susunod na pagsasara na may kumpletong presyo.",
+  "No matching dates yet. The chart needs two dates with both a portfolio value and a benchmark price. For a new portfolio, check back after two weekday closes.":
+    "Wala pang magkatugmang petsa. Kailangan ng dalawang petsa na may halaga ng portfolio at presyo ng benchmark. Kung bago ang portfolio, balikan ito pagkalipas ng dalawang pagsasara sa mga araw ng trabaho.",
   "Both start at 0% on the first shared close. Portfolio returns exclude deposits and withdrawals and include recorded dividends.":
     "Parehong magsisimula sa 0% sa unang magkatugmang pagsasara. Hindi kasama sa kita ang deposito at withdrawal pero kasama ang naitalang dibidendo.",
   "shows price changes only.": "ay nagpapakita lang ng pagbabago ng presyo.",

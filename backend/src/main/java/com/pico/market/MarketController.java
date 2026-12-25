@@ -2,7 +2,7 @@ package com.pico.market;
 
 import java.math.BigDecimal;
 import java.util.*;
-import org.springframework.beans.factory.annotation.Value;
+import java.security.Principal;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -11,22 +11,23 @@ import static com.pico.market.MarketFeed.*;
 @RestController
 @RequestMapping("/api")
 class MarketController {
-    private final MarketService service;
+    private final WatchFeed feeds;
     private final Directory directory;
-    private final String owner;
     private final Fundamentals fundamentals;
 
-    MarketController(MarketService service, @Value("${PICO_MARKET_USER:}") String owner, Fundamentals fundamentals, Directory directory) {
+    MarketController(WatchFeed feeds, Fundamentals fundamentals, Directory directory) {
         this.directory = directory;
         this.fundamentals = fundamentals;
-        this.service = service;
-        this.owner = owner;
+        this.feeds = feeds;
+    }
+
+    private MarketService service(Principal principal) {
+        return feeds.forUser(UUID.fromString(principal.getName()));
     }
 
     @ModelAttribute
-    void checkAccess(java.security.Principal principal) {
-        if (service.personalOnly() && !principal.getName().equals(owner))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    void checkAccess(Principal principal) {
+        service(principal);
     }
 
     record Quote(Catalog company, Bar latest, BigDecimal previous, List<BigDecimal> trend) {}
@@ -41,7 +42,8 @@ class MarketController {
     }
 
     @GetMapping("/markets/overview")
-    Overview overview() {
+    Overview overview(Principal principal) {
+        var service = service(principal);
         var data = service.load(Batch.OVERVIEW,"");
         return new Overview(service.source(),Catalog.ALL.stream().map(c -> quote(c,data.get(c.symbol()))).toList());
     }
@@ -57,7 +59,8 @@ class MarketController {
     Catalog profile(@PathVariable String symbol) { return directory.find(symbol); }
 
     @GetMapping("/stocks/{symbol}/quote")
-    Overview quote(@PathVariable String symbol) {
+    Overview quote(Principal principal, @PathVariable String symbol) {
+        var service = service(principal);
         var c = directory.find(symbol);
         var bars = service.load(Batch.OVERVIEW,"").get(c.symbol());
         if (bars==null && service.personalOnly()) {
@@ -68,7 +71,8 @@ class MarketController {
     }
 
     @GetMapping("/stocks/{symbol}/metrics")
-    Metrics metrics(@PathVariable String symbol) {
+    Metrics metrics(Principal principal, @PathVariable String symbol) {
+        var service = service(principal);
         String ticker = directory.find(symbol).symbol();
         var data = service.bars(Batch.DAILY,ticker);
         var end = data.getLast().day();
@@ -82,7 +86,8 @@ class MarketController {
     }
 
     @GetMapping("/stocks/{symbol}/history")
-    History history(@PathVariable String symbol,@RequestParam String range) {
+    History history(Principal principal, @PathVariable String symbol,@RequestParam String range) {
+        var service = service(principal);
         if(!Set.of("1D","1W","1M","3M","6M","1Y","5Y","Lifetime").contains(range))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         return new History(service.source(),service.history(directory.find(symbol).symbol(),range));

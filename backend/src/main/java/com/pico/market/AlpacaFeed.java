@@ -18,6 +18,7 @@ class AlpacaFeed implements MarketFeed {
     private final String key, secret;
 
     AlpacaFeed(ObjectMapper mapper, @Value("${ALPACA_KEY}") String key, @Value("${ALPACA_SECRET}") String secret) {
+        if (key.isBlank() || secret.isBlank()) throw new IllegalArgumentException("Missing Alpaca credentials");
         this.mapper = mapper;
         this.key = key;
         this.secret = secret;

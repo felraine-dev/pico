@@ -16,11 +16,12 @@ class FinnhubConnectionTest {
         var directory = new Directory(null) {
             @Override Catalog find(String symbol) { return Catalog.find(symbol); }
         };
-        var controller = new MarketController(new MarketService(prices),"test-owner",basics,directory);
-        assertThrows(ResponseStatusException.class,()->controller.checkAccess(()->"other"));
-        controller.checkAccess(()->"test-owner");
+        var owner = java.util.UUID.randomUUID().toString();
+        var controller = new MarketController(new WatchFeed(new MarketService(prices),owner,false),basics,directory);
+        assertThrows(ResponseStatusException.class,()->controller.checkAccess(()->java.util.UUID.randomUUID().toString()));
+        controller.checkAccess(()->owner);
         for(String symbol : List.of("AAPL","MSFT","NVDA","VOO")) {
-            var metrics = controller.metrics(symbol);
+            var metrics = controller.metrics(()->owner,symbol);
             assertNotNull(metrics.through());
             var values = metrics.fundamentals();
             if(symbol.equals("VOO")) {

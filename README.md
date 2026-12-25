@@ -4,7 +4,9 @@
 
 Pico is a web app for people who want to understand US stocks and exchange-traded funds (ETFs). Find a company by the name you know, follow its price, and see how each investment contributes to your portfolio.
 
-[Run Pico locally](docs/DEVELOPMENT.md) · [How returns are calculated](docs/PORTFOLIO.md) · [Market data](docs/MARKETS.md)
+[Try the public demo](https://pico-dj1.pages.dev/) · [Run Pico locally](docs/DEVELOPMENT.md) · [How returns are calculated](docs/PORTFOLIO.md) · [Market data](docs/MARKETS.md)
+
+**The public demo uses simulated market data.** Explore real companies and ETFs with fictional prices and volumes. Demo dates advance each weekday. Portfolio values, returns and alerts reflect those simulated prices.
 
 ## From a familiar name to a first investment
 
@@ -27,7 +29,7 @@ Choose Midnight, Sage or Editorial and set your preferred chart period. The main
 
 ## About the data
 
-The default demo uses real company and fund names with **fictional prices and trading volumes**. You can explore it without an API key. Alerts use the latest available daily price and may miss changes during the trading day.
+Pico also supports delayed Alpaca prices and optional Finnhub fundamentals for a single configured owner. Public accounts never receive those private feeds. Alerts use the latest available daily price and may miss changes during the trading day.
 
 Pico is for learning and personal recordkeeping. It does not place orders, predict prices or provide investment advice.
 

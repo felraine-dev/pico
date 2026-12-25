@@ -79,7 +79,8 @@ public class PortfolioController {
         var quotes = new HashMap<String,WatchFeed.Close>();
         SortedMap<LocalDate,Map<String,WatchFeed.Close>> days = new TreeMap<>();
         String source = "Manual records";
-        if (history.stream().anyMatch(e -> e.kind()==Kind.BUY)) {
+        // Cash balances can also be compared with benchmark returns.
+        if (!history.isEmpty()) {
             source = "Prices unavailable";
             if (feed.permitted(user)) {
                 try {
@@ -91,7 +92,7 @@ public class PortfolioController {
                     }
                     days = feed.recent(user, requested);
                     days.values().forEach(quotes::putAll);
-                    source = feed.source();
+                    source = feed.source(user);
                 } catch (ResponseStatusException e) {
                     if (e.getStatusCode().value()!=503) throw e;
                 }

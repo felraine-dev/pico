@@ -43,13 +43,13 @@ class IntelligenceController {
         var watches = db.query("""
             SELECT symbol,direction,target FROM watches
             WHERE user_id=? AND personal=? ORDER BY created_at DESC
-            """, (r,i) -> new Watch(r.getString(1), r.getString(2), r.getBigDecimal(3)), user, feed.personal());
+            """, (r,i) -> new Watch(r.getString(1), r.getString(2), r.getBigDecimal(3)), user, feed.personal(user));
         var notices = db.query("""
             SELECT id,symbol,kind,target,bar_day,seen FROM notifications
             WHERE user_id=? AND personal=? ORDER BY created_at DESC, id LIMIT 50
             """, (r,i) -> new Notice(r.getObject(1,UUID.class), r.getString(2), r.getString(3),
-            r.getBigDecimal(4), r.getObject(5,LocalDate.class), r.getBoolean(6)), user, feed.personal());
-        return new State(feed.source(), watches, notices);
+            r.getBigDecimal(4), r.getObject(5,LocalDate.class), r.getBoolean(6)), user, feed.personal(user));
+        return new State(feed.source(user), watches, notices);
     }
 
     @PatchMapping("/read")
@@ -57,7 +57,7 @@ class IntelligenceController {
         var user = UUID.fromString(principal.getName());
         feed.validate(user, null);
         db.update("UPDATE notifications SET seen=true WHERE user_id=? AND personal=? AND id=?",
-            user, feed.personal(), read.id());
+            user, feed.personal(user), read.id());
     }
 
     @PatchMapping("/watch")
@@ -66,7 +66,7 @@ class IntelligenceController {
         var user = UUID.fromString(principal.getName());
         var symbol = edit.symbol();
         feed.validate(user, symbol);
-        boolean personal = feed.personal();
+        boolean personal = feed.personal(user);
         boolean alert = edit.action() == Action.ALERT;
         if ((edit.target()!=null) != alert || (edit.direction()!=null) != alert)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
