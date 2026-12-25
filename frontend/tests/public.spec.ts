@@ -9,6 +9,20 @@ test.beforeEach(async ({ page }) => {
     route.fulfill({ status: 204 }),
   );
 });
+test("landing stays available while the API sleeps and login retries", async ({
+  page,
+}) => {
+  let requests = 0;
+  await page.route("**/api/auth/session", (route) =>
+    route.fulfill({ status: ++requests === 1 ? 503 : 204 }),
+  );
+  await page.goto("/");
+  await expect(page.locator("h1")).toBeVisible();
+  expect(requests).toBe(0);
+  await page.getByRole("link", { name: "Log in" }).click();
+  await expect(page.locator("#email")).toBeVisible({ timeout: 10000 });
+  expect(requests).toBe(2);
+});
 test("guest navigation and protected routes", async ({ page }) => {
   const privateCalls: string[] = [];
   page.on("request", (request) => {
@@ -203,6 +217,8 @@ test("questions can be opened and closed from the keyboard", async ({
   page,
 }) => {
   await page.goto("/");
+  await page.getByRole("link", { name: "Common questions" }).click();
+  await expect(page.locator("#features h2")).toBeInViewport();
   const questions = page.locator("details");
   await expect(questions).toHaveCount(4);
   for (const question of await questions.all()) {

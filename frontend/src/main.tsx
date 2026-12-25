@@ -42,8 +42,8 @@ const Planner = lazy(() => import("@/features/planner/Planner"));
 const query = new QueryClient();
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={query}>
-    <ThemeProvider>
-      <BrowserRouter>
+    <BrowserRouter>
+      <ThemeProvider>
         <Routes>
           <Route
             element={
@@ -93,7 +93,7 @@ createRoot(document.getElementById("root")!).render(
           </Route>
           <Route path="*" element={<Navigate replace to="/" />} />
         </Routes>
-      </BrowserRouter>
-    </ThemeProvider>
+      </ThemeProvider>
+    </BrowserRouter>
   </QueryClientProvider>,
 );

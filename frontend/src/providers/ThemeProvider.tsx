@@ -1,4 +1,5 @@
 import { PicoLoader } from "@/components/common/PicoLoader";
+import { useLocation } from "react-router-dom";
 import {
   createContext,
   useContext,
@@ -36,23 +37,29 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [expired, mark] = useState(false);
   const [busy, pending] = useState(false);
   const [error, report] = useState("");
+  const landing = useLocation().pathname === "/";
   const [restoring, restore] = useState(true);
+  const [slow, setSlow] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const check = !landing && restoring && !failed;
   useLayoutEffect(() => {
+    if (!check) return;
     let active = true;
+    const timer = setTimeout(() => setSlow(true), 2500);
     sessionRequest()
       .then((s) => {
-        if (active && s?.token) start(s);
+        if (!active) return;
+        if (s?.token) start(s);
+        restore(false);
       })
       .catch(() => {
-        if (active) report("Could not check your session. Refresh to retry.");
-      })
-      .finally(() => {
-        if (active) restore(false);
+        if (active) setFailed(true);
       });
     return () => {
       active = false;
+      clearTimeout(timer);
     };
-  }, []);
+  }, [check]);
   async function logout(timeout = false) {
     if (!timeout) {
       pending(true);
@@ -147,7 +154,35 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       }}
     >
       {error && <p role="alert">{error}</p>}
-      {restoring ? <PicoLoader label="Checking session" /> : children}
+      {!landing && restoring ? (
+        <main className="wrap py-16 text-center">
+          {failed ? (
+            <>
+              <p role="alert">Pico couldn’t connect to the server.</p>
+              <button
+                className="underline mt-4"
+                onClick={() => {
+                  setFailed(false);
+                  setSlow(false);
+                }}
+              >
+                Try again
+              </button>
+            </>
+          ) : (
+            <>
+              <PicoLoader label="Checking session" />
+              {slow && (
+                <p role="status">
+                  Pico is waking up. This may take about a minute.
+                </p>
+              )}
+            </>
+          )}
+        </main>
+      ) : (
+        children
+      )}
     </Context.Provider>
   );
 }

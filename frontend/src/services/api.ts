@@ -48,16 +48,34 @@ export async function request<T>(
 }
 
 export async function sessionRequest(logout = false): Promise<Session | null> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await readSession(logout);
+    } catch (error) {
+      if (
+        logout ||
+        attempt ||
+        !(error instanceof TypeError || error instanceof SyntaxError)
+      )
+        throw error;
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+  }
+}
+
+async function readSession(logout: boolean): Promise<Session | null> {
   const res = await fetch(
     apiBase + "/auth/session" + (logout ? "/logout" : ""),
     {
       method: "POST",
       credentials: "include",
       headers: { "X-Pico-Session": "1" },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(logout ? 8000 : 90000),
     },
   );
   if (res.status === 401) return null;
+  if ([502, 503, 504].includes(res.status))
+    throw new TypeError("Server starting");
   if (!res.ok) throw Error("Session request failed");
   const body = await res.text();
   return body ? JSON.parse(body) : null;

@@ -13,3 +13,11 @@ playwright-report/
 
 .pico-db/
 *.local.png
+
+# Local project instructions and planning
+/AGENTS.md
+/docs/PRODUCT.md
+/docs/ROADMAP.md
+/docs/DECISIONS.md
+/docs/DESIGN.md
+/docs/DEPLOYMENT.md

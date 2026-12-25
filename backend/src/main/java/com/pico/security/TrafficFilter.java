@@ -15,7 +15,10 @@ final class TrafficFilter extends OncePerRequestFilter {
     private final boolean account;
     private final AuthLimits shared;
 
-    TrafficFilter(boolean account, AuthLimits shared) {
+    private final String proxyKey;
+
+    TrafficFilter(boolean account, AuthLimits shared, String proxyKey) {
+        this.proxyKey = proxyKey;
         this.account = account;
         this.shared = shared;
     }
@@ -29,6 +32,18 @@ final class TrafficFilter extends OncePerRequestFilter {
         String path = req.getServletPath();
         if (path.isEmpty()) path = req.getRequestURI().substring(req.getContextPath().length());
         String key = req.getRemoteAddr();
+        if (proxyKey != null) {
+            String supplied = req.getHeader("X-Pico-Proxy");
+            String address = req.getHeader("X-Pico-Client");
+            if (supplied == null || !java.security.MessageDigest.isEqual(
+                    proxyKey.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                    supplied.getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                    || address == null || !address.matches("[0-9a-fA-F:.]{2,45}")) {
+                res.setStatus(403);
+                return;
+            }
+            key = address;
+        }
         int max = 120;
         int minutes = 1;
         boolean credentialRequest = false;

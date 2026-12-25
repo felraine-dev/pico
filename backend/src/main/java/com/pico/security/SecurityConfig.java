@@ -74,7 +74,17 @@ class SecurityConfig {
 
     @Bean
     SecurityFilterChain api(HttpSecurity http, AuthLimits shared, @Value("${FRONTEND_ORIGIN}") String origin,
+                            org.springframework.core.env.Environment environment,
                             @Value("${springdoc.api-docs.enabled}") boolean docs) throws Exception {
+        String proxyKey = null;
+        if (environment.matchesProfiles("free")) {
+            proxyKey = environment.getRequiredProperty("PICO_PROXY_KEY");
+            if (proxyKey.isBlank() || proxyKey.length() < 32 || environment.matchesProfiles("dev")
+                    || !"demo".equals(environment.getProperty("pico.feed","demo"))
+                    || !environment.getProperty("FINNHUB_KEY","").isBlank()
+                    || environment.getProperty("PICO_DIRECTORY_SYNC",Boolean.class,false))
+                throw new IllegalStateException("Free hosting requires a proxy key and illustrative data only.");
+        }
         var cors = new CorsConfiguration();
         cors.setAllowedOrigins(List.of(origin));
         cors.setAllowedMethods(List.of("GET", "POST", "PATCH"));
@@ -82,8 +92,8 @@ class SecurityConfig {
         cors.setAllowCredentials(true);
         cors.setExposedHeaders(List.of("Retry-After"));
         return http.cors(c -> c.configurationSource(request -> cors))
-            .addFilterBefore(new TrafficFilter(false, shared), BearerTokenAuthenticationFilter.class)
-            .addFilterAfter(new TrafficFilter(true, shared), BearerTokenAuthenticationFilter.class)
+            .addFilterBefore(new TrafficFilter(false, shared, proxyKey), BearerTokenAuthenticationFilter.class)
+            .addFilterAfter(new TrafficFilter(true, shared, null), BearerTokenAuthenticationFilter.class)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             // Session restoration requires a custom header and strict CORS. Other private APIs require bearer auth.
             .csrf(c -> c.ignoringRequestMatchers("/api/**"))

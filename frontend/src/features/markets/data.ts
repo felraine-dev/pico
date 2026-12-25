@@ -103,7 +103,7 @@ export function useMarket<T>(
     queryKey: ["markets", session?.user.email, path],
     enabled,
     refetchInterval: refresh,
-    refetchIntervalInBackground: path === "/intelligence" && !!refresh,
+    refetchIntervalInBackground: false,
     staleTime: 120000,
     gcTime: path.includes("/history?") ? 120000 : 0,
     retry: false,
