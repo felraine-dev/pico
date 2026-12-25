@@ -13,7 +13,7 @@ class AlpacaConnectionTest {
         var service = new MarketService(feed);
         assertTrue(service.personalOnly());
         var owner = java.util.UUID.randomUUID();
-        var watch = new WatchFeed(service, owner.toString());
+        var watch = new WatchFeed(service, owner.toString(), false);
         var days = watch.recent(owner, java.util.Set.of("SA","AAPL"));
         assertTrue(days.values().stream().anyMatch(day -> day.containsKey("SA") &&
             day.get("SA").price().signum() > 0 && day.containsKey("SPY")));

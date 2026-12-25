@@ -79,11 +79,13 @@ class SecurityConfig {
         String proxyKey = null;
         if (environment.matchesProfiles("free")) {
             proxyKey = environment.getRequiredProperty("PICO_PROXY_KEY");
+            String mode = environment.getProperty("pico.feed","demo");
+            boolean mixed = "alpaca".equals(mode) && environment.getProperty("PICO_PUBLIC_DEMO",Boolean.class,false);
+            boolean demo = "demo".equals(mode) && environment.getProperty("FINNHUB_KEY","").isBlank();
             if (proxyKey.isBlank() || proxyKey.length() < 32 || environment.matchesProfiles("dev")
-                    || !"demo".equals(environment.getProperty("pico.feed","demo"))
-                    || !environment.getProperty("FINNHUB_KEY","").isBlank()
+                    || !(demo || mixed)
                     || environment.getProperty("PICO_DIRECTORY_SYNC",Boolean.class,false))
-                throw new IllegalStateException("Free hosting requires a proxy key and illustrative data only.");
+                throw new IllegalStateException("Free hosting requires a proxy key and a public demo feed.");
         }
         var cors = new CorsConfiguration();
         cors.setAllowedOrigins(List.of(origin));

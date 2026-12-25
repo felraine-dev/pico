@@ -10,6 +10,59 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FeedTest {
+    @Test void mixedFeedsSeparateQuotesFundamentalsAlertsAndPortfolioPrices() {
+        var owner = UUID.randomUUID();
+        var visitor = UUID.randomUUID();
+        var mapper = new ObjectMapper();
+        var calls = new AtomicInteger();
+        var provider = new AlpacaFeed(mapper, "test", "test") {
+            @Override public Map<String,List<Bar>> load(Batch batch, String symbol) {
+                calls.incrementAndGet();
+                var value = new java.math.BigDecimal("9999");
+                var bar = new Bar(Instant.now(), value, value, value, value, 1);
+                return Map.of("AAPL", List.of(bar, bar));
+            }
+        };
+        var market = new MarketService(provider);
+        var feeds = new WatchFeed(market, owner.toString(), true);
+        var requests = new AtomicInteger();
+        var basics = new Fundamentals("", mapper) {
+            @Override Values fetch(String symbol) { requests.incrementAndGet(); return null; }
+        };
+        var controller = new MarketController(feeds, basics, new Directory(null) {
+            @Override Catalog find(String symbol) { return Catalog.find(symbol); }
+        });
+        assertThrows(IllegalArgumentException.class, () -> new WatchFeed(market, "", true));
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+            () -> new WatchFeed(market, owner.toString(), false).forUser(visitor));
+        assertTrue(feeds.personal(owner));
+        assertFalse(feeds.personal(visitor));
+        assertTrue(controller.quote(owner::toString, "AAPL").source().contains("Alpaca"));
+        controller.metrics(owner::toString, "AAPL");
+        assertEquals(9999, feeds.snapshot(owner).get("AAPL").price().intValue());
+        assertTrue(controller.quote(visitor::toString, "AAPL").source().contains("Fictional"));
+        controller.metrics(visitor::toString, "AAPL");
+        assertEquals(1, requests.get());
+        assertNotEquals(9999, feeds.snapshot(visitor).get("AAPL").price().intValue());
+        var days = feeds.recent(visitor, Set.of("AAPL"));
+        assertEquals(feeds.snapshot(visitor).get("AAPL"), days.get(days.lastKey()).get("AAPL"));
+        assertEquals(2, calls.get());
+    }
+
+    @Test void demoRollsForwardWithoutRepricingHistory() {
+        var date = new AtomicReference<>(LocalDate.of(2026,12,27));
+        var feed = new ExampleFeed() {
+            @Override LocalDate today() { return date.get(); }
+        };
+        var friday = feed.load(MarketFeed.Batch.OVERVIEW, "").get("SPY").getLast();
+        assertEquals(date.get().minusDays(2), friday.day());
+        assertEquals(friday.day(), feed.load(MarketFeed.Batch.INTRADAY, "SPY").get("SPY").getLast().day());
+        date.set(date.get().plusDays(1));
+        var daily = feed.load(MarketFeed.Batch.DAILY, "SPY").get("SPY");
+        assertEquals(friday, daily.get(daily.size()-2));
+        assertEquals(date.get(), daily.getLast().day());
+    }
+
     @Test void fundamentalsKeepUnavailableValuesMissing() throws Exception {
         var mapper = new ObjectMapper();
         assertTrue(Fundamentals.parse(mapper.readTree("{}")).isEmpty());
@@ -26,11 +79,11 @@ class FeedTest {
                 return Map.of();
             }
         });
-        var api = new MarketController(service,"",new Fundamentals("",new ObjectMapper()),new Directory(null){
+        var api = new MarketController(new WatchFeed(service,"",false),new Fundamentals("",new ObjectMapper()),new Directory(null){
             @Override Catalog find(String symbol){return Catalog.find(symbol);}
         });
-        assertThrows(org.springframework.web.server.ResponseStatusException.class,()->api.history("AAPL","2D"));
-        assertThrows(org.springframework.web.server.ResponseStatusException.class,()->api.quote("UNKNOWN"));
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,()->api.history(()->UUID.randomUUID().toString(),"AAPL","2D"));
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,()->api.quote(()->UUID.randomUUID().toString(),"UNKNOWN"));
         assertEquals(0,count.get());
     }
     @Test void requestsRecover() {

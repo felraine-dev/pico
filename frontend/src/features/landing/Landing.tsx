@@ -26,6 +26,12 @@ const features = [
     "Yes. Add a company to your watchlist and set a price alert. Pico checks the latest available daily close and notifies you in the app when it meets your target.",
   ],
 ];
+function exampleDate(daysAgo: number) {
+  const day = new Date();
+  day.setDate(day.getDate() - daysAgo);
+  return day.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
 const periods = [
   {
     label: "1D",
@@ -40,9 +46,9 @@ const periods = [
   },
   {
     label: "1W",
-    name: "this week",
-    start: "Mon",
-    end: "Fri",
+    name: "over the past week",
+    start: exampleDate(6),
+    end: exampleDate(0),
     prices: [
       110, 109.6, 110.4, 110.2, 112, 111.5, 112.3, 113.2, 112.6, 113, 114.4,
       114, 115.6, 115, 115.4, 114.1, 113.7, 112.4,
@@ -51,9 +57,9 @@ const periods = [
   },
   {
     label: "1M",
-    name: "this month",
-    start: "Jun 1",
-    end: "Jun 30",
+    name: "over the past 30 days",
+    start: exampleDate(29),
+    end: exampleDate(0),
     prices: [
       100, 100.5, 99.9, 101, 102, 101.7, 103.6, 102.8, 103.4, 102.1, 101.7,
       100.8, 101.3, 100.6, 102, 102.7, 102.4, 104.8, 104.3, 106, 105.8, 108,

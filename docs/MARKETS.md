@@ -24,6 +24,14 @@ The default PICO_FEED=demo runs locally and requires no provider account. The ch
 - Upstream ceilings per process are 100 calls per minute and four concurrent loads for prices, 30 and two for fundamentals. Caffeine combines concurrent loads per key and expires entries after three minutes. Calls use bounded timeouts. Unavailable data yields a retry state or a missing metric.
 - Only allowlisted symbols and ranges can initiate provider work. The backend rejects truncated provider pages. Long histories are sampled to at most 601 closing prices, which may omit intermediate peaks. Annual ranges use all available daily highs and lows over 52 weeks. Daily changes compare the latest two closes. Average volume uses up to 30 trading sessions.
 
+## Owner access alongside a public demo
+
+The default remains `PICO_FEED=demo`. Demo prices follow a deterministic weekday series through the current New York date. Fictional weekdays may include exchange holidays.
+
+Where provider terms permit private hosted use, set `PICO_FEED=alpaca` and `PICO_PUBLIC_DEMO=true` together on the backend. Set `PICO_MARKET_USER` to the owner's account UUID from that deployment and supply the server-side provider credentials described above. Keep directory sync disabled on shared deployments. The free profile requires the public demo switch when Alpaca is enabled.
+
+Only the configured UUID receives provider data. Other accounts retain simulated prices. Watchlists and notifications are separate for each feed. Recorded portfolio entries stay in place and are valued using the account's active feed. A provider outage never switches the owner to demo prices. Verify both account types after deployment.
+
 ## Local directory synchronization
 Set PICO_DIRECTORY_SYNC=true in the private backend environment and restart. No provider account is needed for the [Nasdaq Trader file](https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt). The scheduler checks at startup and hourly, refreshing when the last success is 24 hours old or a new date has reached 7 pm New York time. Failed imports retry at the next check. The file creation time appears in Markets. See [field definitions](https://www.nasdaqtrader.com/trader.aspx?id=symboldirdefs).
 

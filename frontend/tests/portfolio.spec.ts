@@ -179,7 +179,29 @@ test("record, review and correct manual portfolio transactions", async ({
     .click();
   await page.getByText("Confirm removal").click();
   await expect(page.getByText("Available cash")).toContainText("$1,100.00");
-  // Isolate loading behavior from the API quota consumed by the ledger walkthrough.
+});
+
+test("benchmark selection survives empty and cash-only portfolios", async ({
+  page,
+}) => {
+  await page.route("**/api/auth/session", (route) =>
+    route.fulfill({
+      json: {
+        token: "test",
+        expiresAt: new Date(Date.now() + 600000).toISOString(),
+        user: {
+          email: "test@example.com",
+          fullName: "Test",
+          theme: "midnight",
+        },
+      },
+    }),
+  );
+  await page.route("**/api/intelligence", (route) =>
+    route.fulfill({
+      json: { source: "Example", watches: [], notices: [] },
+    }),
+  );
   await page.route("**/api/portfolios", (route) =>
     route.fulfill({
       json: [
@@ -201,11 +223,21 @@ test("record, review and correct manual portfolio transactions", async ({
         summary: { holdings: [], cashWeight: null, dividends: 0 },
         history: [],
         entries: second ? [] : [{ kind: "DEPOSIT" }],
-        analytics: { comparisons: {}, sectors: {}, income: {} },
+        analytics: {
+          comparisons: second
+            ? {}
+            : { QQQ: [{ day: "2026-12-25", portfolio: 0, benchmark: 0 }] },
+          sectors: {},
+          income: {},
+        },
       },
     });
   });
   await page.goto("/analytics");
+  const benchmark = page.getByLabel("Compare with");
+  await expect(benchmark.locator("option")).toHaveCount(6);
+  await benchmark.selectOption("QQQ");
+  await expect(page.getByText("Performance vs. QQQ")).toBeVisible();
   await expect(page.getByText(/Record your first transaction/)).toBeVisible();
 
   await page
@@ -214,4 +246,7 @@ test("record, review and correct manual portfolio transactions", async ({
   await expect(page.getByText(/Showing Second book/)).toBeVisible();
   await expect(page.getByText(/Record your first transaction/)).toBeVisible();
   await expect(page.getByText("Dividend income")).toBeVisible();
+  await expect(page.getByText(/One matching date/)).toBeVisible();
+  await benchmark.selectOption("SPY");
+  await expect(page.getByText(/No matching dates/)).toBeVisible();
 });

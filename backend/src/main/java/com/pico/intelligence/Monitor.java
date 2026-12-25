@@ -25,23 +25,28 @@ class Monitor {
 
     void onInbox(UUID user) {
         if (!onDemand) return;
-        var prices = feed.snapshot();
+        var prices = feed.snapshot(user);
         transactions.executeWithoutResult(status -> evaluate(user, prices));
     }
 
     @Scheduled(fixedDelayString="PT1M", initialDelayString="PT30S")
     void check() {
         if (onDemand) return;
-        var users = db.queryForList("SELECT DISTINCT user_id FROM watches WHERE personal=?",
-            UUID.class, feed.personal()).stream().filter(feed::permitted).toList();
-        if (users.isEmpty()) return;
-        // One shared, cached batch. Never hold a database lock during a network call.
-        var prices = feed.snapshot();
-        for (var user : users) transactions.executeWithoutResult(status -> evaluate(user, prices));
+        var users = db.queryForList("SELECT DISTINCT user_id FROM watches", UUID.class);
+        // Evaluate demo accounts first so provider downtime cannot block them.
+        for (boolean personal : new boolean[]{false, true}) {
+            Map<String, WatchFeed.Close> batch = null;
+            for (var user : users) {
+                if (!feed.permitted(user) || feed.personal(user) != personal) continue;
+                if (batch == null) batch = feed.snapshot(user);
+                var prices = batch;
+                transactions.executeWithoutResult(status -> evaluate(user, prices));
+            }
+        }
     }
 
     void evaluate(UUID user, Map<String, WatchFeed.Close> prices) {
-        boolean personal = feed.personal();
+        boolean personal = feed.personal(user);
         var prefs = db.queryForMap("""
             SELECT coalesce(p.alerts,true) AS alerts, coalesce(p.moves,true) AS moves
             FROM users u LEFT JOIN user_preferences p ON p.user_id=u.id WHERE u.id=?
@@ -71,6 +76,6 @@ class Monitor {
         db.update("""
             INSERT INTO notifications(id,user_id,personal,symbol,kind,target,bar_day)
             VALUES (?,?,?,?,?,?,?) ON CONFLICT DO NOTHING
-            """, UUID.randomUUID(), user, feed.personal(), symbol, kind, target, bar.day());
+            """, UUID.randomUUID(), user, feed.personal(user), symbol, kind, target, bar.day());
     }
 }

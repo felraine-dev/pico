@@ -104,8 +104,13 @@ function Comparison({
   if (points.length < 2)
     return (
       <p className="muted mt-4">
-        {tr("Comparison needs two matching portfolio and")} {symbol}{" "}
-        {tr("closing values.")}
+        {points.length === 1
+          ? tr(
+              "One matching date so far. Check back after the next close with complete prices.",
+            )
+          : tr(
+              "No matching dates yet. The chart needs two dates with both a portfolio value and a benchmark price. For a new portfolio, check back after two weekday closes.",
+            )}
       </p>
     );
   return <Plot points={points} symbol={symbol} />;
@@ -237,10 +242,8 @@ export function Analytics({
 
   const { summary: s, analytics: a, book } = detail;
   const [choice, choose] = useState("SPY");
-  const options = Object.keys(a.comparisons).filter(
-    (k) => a.comparisons[k].length >= 2,
-  );
-  const symbol = options.includes(choice) ? choice : (options[0] ?? "SPY");
+  const options = Object.keys(names);
+  const symbol = choice;
   const holdings = s.holdings
     .filter((h) => h.gainPct !== null)
     .sort((a, b) => b.gainPct! - a.gainPct!);
@@ -262,8 +265,37 @@ export function Analytics({
           {tr("View holdings")}
         </Link>
       </div>
+      <section className="panel p-5 sm:p-7">
+        <div className="flex flex-wrap items-baseline gap-3 justify-between">
+          <h2 className="market-heading">
+            {tr("Performance vs.")} {symbol}
+          </h2>
+          <div className="flex flex-wrap items-center gap-3 max-w-full">
+            <Info
+              label="Benchmark"
+              copy="Compare your portfolio with an ETF over the same dates. Pico treats deposits as available at the start of each interval and withdrawals as leaving at the end."
+            />
+
+            <select
+              aria-label={tr("Compare with")}
+              value={symbol}
+              onChange={(e) => choose(e.target.value)}
+              className="min-w-0 max-w-full rounded-lg border bg-background p-2 text-sm"
+            >
+              {options.map((k) => (
+                <option key={k} value={k}>
+                  {k} · {names[k]}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        {detail.entries.length > 0 && (
+          <Comparison symbol={symbol} points={a.comparisons[symbol] ?? []} />
+        )}
+      </section>
       {!detail.entries.length ? (
-        <div className="panel p-6">
+        <div className="panel p-6 mt-6">
           {tr("Record your first transaction to see analytics.")}{" "}
           <Link className="underline" to={"/transactions?portfolio=" + book.id}>
             {tr("Add an entry")}
@@ -272,34 +304,6 @@ export function Analytics({
       ) : (
         <>
           <PriceStatus detail={detail} />
-          <section className="panel p-5 sm:p-7">
-            <div className="flex flex-wrap items-baseline gap-3 justify-between">
-              <h2 className="market-heading">
-                {tr("Performance vs.")} {symbol}
-              </h2>
-              <div className="flex flex-wrap items-center gap-3 max-w-full">
-                <Info
-                  label="Benchmark"
-                  copy="Compare your portfolio with an ETF over the same dates. Pico treats deposits as available at the start of each interval and withdrawals as leaving at the end."
-                />
-                {options.length > 0 && (
-                  <select
-                    aria-label={tr("Compare with")}
-                    value={symbol}
-                    onChange={(e) => choose(e.target.value)}
-                    className="min-w-0 max-w-full rounded-lg border bg-background p-2 text-sm"
-                  >
-                    {options.map((k) => (
-                      <option key={k} value={k}>
-                        {k} · {names[k]}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-            </div>
-            <Comparison symbol={symbol} points={a.comparisons[symbol] ?? []} />
-          </section>
           <ValueHistory points={detail.history} />
           <div className="grid lg:grid-cols-2 gap-x-12 gap-y-8 mt-9">
             <section>
